@@ -62,11 +62,14 @@ if (analytics.enabled !== false && newlyIngestKey && newlyApiUrl) {
 
 // The archive's own two faces, loaded at runtime so the masthead is Inter Tight and the
 // UI is Plus Jakarta Sans on both platforms — the same pairing the web app uses.
+// Family names carry no hyphen: a hyphen inside a font token in global.css is read as a
+// minus sign by the style compiler, which then looks for a variable called `InterTight`.
 const fonts = {
-  'InterTight-600': require('../../assets/fonts/InterTight-600.ttf'),
-  'InterTight-500': require('../../assets/fonts/InterTight-500.ttf'),
-  'PlusJakarta-400': require('../../assets/fonts/PlusJakarta-400.ttf'),
-  'PlusJakarta-500': require('../../assets/fonts/PlusJakarta-500.ttf'),
+  InterTight: require('../../assets/fonts/InterTight-600.ttf'),
+  InterTightRegular: require('../../assets/fonts/InterTight-500.ttf'),
+  PlusJakarta: require('../../assets/fonts/PlusJakarta-400.ttf'),
+  PlusJakartaMedium: require('../../assets/fonts/PlusJakarta-500.ttf'),
+  JetBrainsMono: require('../../assets/fonts/JetBrainsMono-400.ttf'),
 };
 
 // Misfit Gang is dark only: the archive is a darkroom, and the tokens carry the same

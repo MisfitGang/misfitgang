@@ -74,11 +74,11 @@
   /* Type — Inter Tight for the masthead, Plus Jakarta Sans for the UI, loaded at
    * runtime in src/app/_layout.tsx. The annotation face is the system monospace
    * (SF Mono on iOS), which is exactly the contact-sheet voice. */
-  --font-display: 'InterTight-600';
-  --font-sans: 'PlusJakarta-400';
+  --font-display: 'InterTight';
+  --font-sans: 'PlusJakarta';
   /* `font-medium` is Tailwind's weight utility, so the 500 face gets its own name. */
-  --font-ui: 'PlusJakarta-500';
-  --font-mono: ui-monospace;
+  --font-ui: 'PlusJakartaMedium';
+  --font-mono: 'JetBrainsMono';
 }
 /* @newly:tokens:end */
 
