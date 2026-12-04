@@ -34,7 +34,7 @@ export default function InfoScreen() {
     <ScrollView
       className="flex-1 bg-background"
       showsVerticalScrollIndicator={false}
-      contentContainerClassName="px-5 pt-safe-offset-2 pb-safe-offset-22 gap-6">
+      contentContainerClassName="px-5 pt-safe-offset-2 pb-safe-offset-28 gap-6">
       <View className="gap-1.5 pt-2">
         <Text
           className="font-display text-[32px] tracking-tight text-foreground"
