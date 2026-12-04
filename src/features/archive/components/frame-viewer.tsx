@@ -17,21 +17,26 @@ import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import { frames } from '@/features/archive/data/frames';
 import { Grain } from '@/features/archive/components/grain';
+import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
-import { useSelectionStore } from '@/features/archive/store/selection-store';
 import { imageFade, springs, timing } from '@/lib/motion';
 
 /**
  * The viewer. A photograph arrives by lifting off the sheet it was tapped on and lands
  * full size at its own proportions; swipe sideways to walk the archive, swipe down to
- * put it back. The counter, title and save control wait for the picture to settle, so
- * the photograph lands alone.
+ * put it back. The counter, title and download control wait for the picture to settle,
+ * so the photograph lands alone.
  */
+function downloadLabel(state: DownloadState): string {
+  if (state === 'saving') return 'Guardando…';
+  if (state === 'saved') return 'Descargada ✓';
+  return 'Descargar foto';
+}
+
 export function FrameViewer({ index: initial }: { index: number }) {
   const [index, setIndex] = useState(initial);
   const frame = frames[index];
-  const saved = useSelectionStore((s) => s.saved.includes(frame.id));
-  const toggle = useSelectionStore((s) => s.toggle);
+  const { state: downloadState, download } = useDownloadFrame(frame);
 
   const { destination, progress, backdrop, chrome, lifted, origin } = useLiftTransition(
     frame.aspect,
@@ -172,31 +177,37 @@ export function FrameViewer({ index: initial }: { index: number }) {
               <Text className="text-[12px] text-muted">Pairo · Archivo fotográfico</Text>
             </View>
 
+            {/* Downloading is the archive's one real action, so it is the only filled
+                control in the viewer. The glyphs are text, not SF Symbols: SymbolView
+                draws nothing on Android and the button would read as a bare label. */}
             <Pressable
-              onPress={() => {
-                toggle(frame.id);
-                if (!saved) Presets.System.notificationSuccess();
-              }}
-              accessibilityLabel={saved ? 'Quitar de la selección' : 'Guardar en selección'}
+              onPress={download}
+              isDisabled={downloadState === 'saving' || downloadState === 'saved'}
+              accessibilityRole="button"
+              accessibilityLabel={
+                downloadState === 'saved' ? 'Fotografía descargada' : 'Descargar foto'
+              }
+              accessibilityState={{ disabled: downloadState === 'saving' || downloadState === 'saved' }}
               className={
-                saved
-                  ? 'flex-row items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5'
-                  : 'flex-row items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-5 py-3.5'
+                downloadState === 'saved'
+                  ? 'flex-row items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 opacity-90'
+                  : 'flex-row items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5'
               }>
-              <SymbolView
-                name={saved ? 'bookmark.fill' : 'bookmark'}
-                size={14}
-                tintColor={saved ? '#0A0908' : '#F6F6F5'}
-              />
-              <Text
-                className={
-                  saved
-                    ? 'text-[15px] font-ui text-accent-foreground'
-                    : 'text-[15px] font-ui text-foreground'
-                }>
-                {saved ? 'En la selección' : 'Guardar en selección'}
+              <Text className="text-[15px] font-ui text-accent-foreground">
+                {downloadLabel(downloadState)}
               </Text>
             </Pressable>
+
+            {downloadState === 'denied' ? (
+              <Text className="text-center text-[12px] text-muted">
+                Da permiso para guardar en tus fotos
+              </Text>
+            ) : null}
+            {downloadState === 'failed' ? (
+              <Text className="text-center text-[12px] text-muted">
+                No se pudo guardar. Inténtalo otra vez.
+              </Text>
+            ) : null}
           </View>
         </Animated.View>
       </View>

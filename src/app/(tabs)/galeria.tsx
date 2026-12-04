@@ -3,13 +3,12 @@ import Animated from 'react-native-reanimated';
 
 import { frames } from '@/features/archive/data/frames';
 import { FrameCard } from '@/features/archive/components/frame-card';
-import { SelectionChip } from '@/features/archive/components/selection-chip';
 import { enterStaggered } from '@/lib/motion';
 
 /**
  * Galería — the archive at full width, one frame per row. The portraits keep their own
- * proportions here (no square crops), the mono number annotates each one, and the
- * selection sits at the top where the thumb lands first.
+ * proportions here (no square crops) and the mono number annotates each one; the list
+ * itself is the whole screen, newest frame last.
  */
 export default function GalleryScreen() {
   return (
@@ -27,8 +26,6 @@ export default function GalleryScreen() {
           Pairo · {frames.length} fotografías
         </Text>
       </View>
-
-      <SelectionChip />
 
       <View className="gap-8">
         {frames.map((frame, index) => (

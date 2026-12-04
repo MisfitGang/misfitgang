@@ -1,4 +1,3 @@
-import { SymbolView } from 'expo-symbols';
 import { useRef } from 'react';
 import { Text, View } from 'react-native';
 import { useWindowDimensions } from 'react-native';
@@ -7,14 +6,12 @@ import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import type { Frame } from '@/features/archive/data/frames';
 import { useFrameLift } from '@/features/archive/hooks/use-frame-lift';
-import { useSelectionStore } from '@/features/archive/store/selection-store';
 import { imageFade } from '@/lib/motion';
 
 export function FrameCard({ frame, index }: { frame: Frame; index: number }) {
   const { width: screen } = useWindowDimensions();
   const photo = useRef<View>(null);
   const onPress = useFrameLift(photo, index);
-  const saved = useSelectionStore((s) => s.saved.includes(frame.id));
 
   // Full width minus the screen's 20pt gutters on each side; the frame keeps its own
   // proportions, so a portrait stays a portrait and the caption sits right beneath.
@@ -39,14 +36,6 @@ export function FrameCard({ frame, index }: { frame: Frame; index: number }) {
         <Text className="flex-1 font-ui text-[15px] text-foreground">
           {frame.title}
         </Text>
-        {saved ? (
-          <SymbolView
-            name="bookmark.fill"
-            size={15}
-            tintColor="#F6F6F5"
-            accessibilityLabel="En la selección"
-          />
-        ) : null}
       </View>
     </View>
   );

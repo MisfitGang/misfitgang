@@ -44,7 +44,19 @@
       "expo-font",
       "expo-image",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Misfit Gang guarda en tu fotogalería las fotografías que descargas.",
+          "savePhotosPermission": "Misfit Gang guarda en tu fotogalería las fotografías que descargas.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 /**
- * Pairo's archive — the eight frames of Misfit Gang, in the archive's own order and
+ * Pairo's archive — the nine frames of Misfit Gang, in the archive's own order and
  * with its own titles. The photographs are bundled (assets/archive) so the archive
  * opens instantly, offline, with no spinner between frames.
  */
@@ -17,7 +17,9 @@ export type Frame = {
   caption: string;
 };
 
-export const archiveCover = require('../../../../assets/archive/cover.jpg') as ImageSourcePropType;
+// The archive's cover is the collage: eyes, a dome, silhouettes and the drawn mark, all
+// of it in ink. It is the only frame that is not a photograph of a person.
+export const archiveCover = require('../../../../assets/archive/cover-bg.jpg') as ImageSourcePropType;
 
 export const frames: Frame[] = [
   {
@@ -83,6 +85,14 @@ export const frames: Frame[] = [
     source: require('../../../../assets/archive/p08.jpg') as ImageSourcePropType,
     aspect: 1080 / 1920,
     caption: 'Asomada, la mitad del rostro.',
+  },
+  {
+    id: 'retrato',
+    number: '09',
+    title: 'Retrato',
+    source: require('../../../../assets/archive/p09.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'El retrato del paseo.',
   },
 ];
 
