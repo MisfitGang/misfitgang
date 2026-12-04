@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { ScrollView, Share, Text, View } from 'react-native';
@@ -8,6 +9,7 @@ import { Pressable } from '@/components/pressable';
 import { archive, frames } from '@/features/archive/data/frames';
 import { Grain } from '@/features/archive/components/grain';
 import { Mark } from '@/features/archive/components/mark';
+import { useArchiveStore } from '@/features/archive/store/archive-store';
 
 /**
  * Info — the statement, framed. It is deliberately a card rather than a list: this is
@@ -17,6 +19,8 @@ import { Mark } from '@/features/archive/components/mark';
  */
 export default function InfoScreen() {
   const [copied, setCopied] = useState(false);
+  const name = useArchiveStore((s) => s.name);
+  const label = useArchiveStore((s) => s.label);
 
   const copy = async () => {
     await Clipboard.setStringAsync(archive.shareUrl);
@@ -27,7 +31,7 @@ export default function InfoScreen() {
 
   const share = async () => {
     Presets.System.selection();
-    await Share.share({ message: `${archive.name} · ${archive.author} — ${archive.shareUrl}` });
+    await Share.share({ message: `${name} · ${archive.author} — ${archive.shareUrl}` });
   };
 
   return (
@@ -42,7 +46,7 @@ export default function InfoScreen() {
           Info
         </Text>
         <Text className="text-[14px] text-muted">
-          {archive.name} · {archive.author}
+          {name} · {archive.author}
         </Text>
       </View>
 
@@ -62,10 +66,17 @@ export default function InfoScreen() {
               <Text className="text-[13px] text-muted">Redes sociales</Text>
               <Text className="text-[15px] text-foreground">{archive.social}</Text>
             </View>
-            <View className="gap-1">
-              <Text className="text-[13px] text-muted">Archivo</Text>
-              <Text className="text-[15px] text-foreground">{archive.archiveLabel}</Text>
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar nombre y etiqueta del archivo"
+              onPress={() => router.navigate('/editar')}
+              className="flex-row items-center justify-between gap-1">
+              <View className="flex-1 gap-1">
+                <Text className="text-[13px] text-muted">Archivo</Text>
+                <Text className="text-[15px] text-foreground">{label}</Text>
+              </View>
+              <Text className="font-mono text-[10px] tracking-[0.14em] text-muted">EDITAR</Text>
+            </Pressable>
             <View className="gap-1">
               <Text className="text-[13px] text-muted">Fotografías</Text>
               <Text className="text-[15px] text-foreground">{frames.length}</Text>

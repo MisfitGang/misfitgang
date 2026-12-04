@@ -3,19 +3,27 @@ import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Image } from '@/components/image';
+import { Pressable } from '@/components/pressable';
 import { archive, archiveCover, frames } from '@/features/archive/data/frames';
 import { ContactStrip } from '@/features/archive/components/contact-strip';
 import { Grain } from '@/features/archive/components/grain';
 import { Mark } from '@/features/archive/components/mark';
 import { PrimaryButton } from '@/features/archive/components/primary-button';
+import { useArchiveStore } from '@/features/archive/store/archive-store';
 import { imageFade } from '@/lib/motion';
 
 /**
  * Archivo — the thesis screen. It opens on the cover, grainy and full-bleed, and the
  * masthead rises out of it over the foot of the image. Everything below the fold is
  * the contact sheet, so the first thing anyone sees is a photograph, not a header.
+ *
+ * The name and the closing label come from the archive store, not the published data, so
+ * whatever the person renamed them to is what this screen shows on every launch.
  */
 export default function ArchiveScreen() {
+  const name = useArchiveStore((s) => s.name);
+  const label = useArchiveStore((s) => s.label);
+
   return (
     <View className="flex-1 bg-background">
       <ScrollView
@@ -38,11 +46,18 @@ export default function ArchiveScreen() {
           />
           <View className="absolute inset-x-0 bottom-0 gap-3 px-5 pb-6">
             <Mark />
-            <Text
-              className="font-display text-[46px] leading-none tracking-tight text-foreground"
-              accessibilityRole="header">
-              {archive.name}
-            </Text>
+            {/* The masthead opens the editor: it is the archive's own name, so tapping it
+                is the shortest way to change it. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar nombre y etiqueta del archivo"
+              onPress={() => router.navigate('/editar')}>
+              <Text
+                className="font-display text-[46px] leading-none tracking-tight text-foreground"
+                accessibilityRole="header">
+                {name}
+              </Text>
+            </Pressable>
             <Text className="text-[15px] text-muted">
               {archive.author} · {archive.kind} ({frames.length})
             </Text>
@@ -58,7 +73,13 @@ export default function ArchiveScreen() {
           <Text className="text-[15px] leading-relaxed text-muted">
             {archive.statement}
           </Text>
-          <Text className="font-mono text-[11px] text-muted">{archive.archiveLabel}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Editar nombre y etiqueta del archivo"
+            onPress={() => router.navigate('/editar')}
+            className="self-start">
+            <Text className="font-mono text-[11px] text-muted">{label}</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </View>
