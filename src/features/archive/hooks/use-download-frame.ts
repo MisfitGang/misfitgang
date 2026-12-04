@@ -18,14 +18,20 @@ export type DownloadState = 'idle' | 'saving' | 'saved' | 'denied' | 'failed';
  */
 async function copyToCache(frame: Frame): Promise<File> {
   const module = frame.source;
-  if (typeof module !== 'number') throw new Error('La foto no está empaquetada.');
 
-  // In development the picture is served over the network and the library is empty, so
-  // ask for it every time: downloadAsync is a no-op once the file is on disk.
-  const bundled = await Asset.fromModule(module).downloadAsync();
-  if (!bundled.localUri) throw new Error('No se pudo leer la foto.');
+  // A published photograph is bundled (a module id) and has to be pulled down onto the
+  // disk first; one the person added is already a file in the app's documents folder.
+  let source: File;
+  if (typeof module === 'number') {
+    const bundled = await Asset.fromModule(module).downloadAsync();
+    if (!bundled.localUri) throw new Error('No se pudo leer la foto.');
+    source = new File(bundled.localUri);
+  } else {
+    const uri = Array.isArray(module) ? module[0]?.uri : module.uri;
+    if (!uri) throw new Error('No se pudo leer la foto.');
+    source = new File(uri);
+  }
 
-  const source = new File(bundled.localUri);
   const target = new File(Paths.cache, `misfit-gang-${frame.number}-${frame.id}.jpg`);
   await source.copy(target, { overwrite: true });
   return target;

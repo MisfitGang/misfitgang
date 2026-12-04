@@ -107,4 +107,3 @@ export const archive = {
   shareUrl: 'https://misfitgang.lovable.app',
 } as const;
 
-export const frameCount = (): string => String(frames.length).padStart(2, '0');

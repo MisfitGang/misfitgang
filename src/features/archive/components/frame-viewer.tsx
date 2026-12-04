@@ -15,10 +15,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
-import { frames } from '@/features/archive/data/frames';
 import { Grain } from '@/features/archive/components/grain';
+import { isUploadedFrame, uploadIdOf, useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
+import { useUploadsStore } from '@/features/archive/store/uploads-store';
+import { confirmDelete } from '@/lib/confirm';
 import { imageFade, springs, timing } from '@/lib/motion';
 
 /**
@@ -34,8 +36,12 @@ function downloadLabel(state: DownloadState): string {
 }
 
 export function FrameViewer({ index: initial }: { index: number }) {
+  const frames = useArchiveFrames();
+  const removePhoto = useUploadsStore((s) => s.removePhoto);
   const [index, setIndex] = useState(initial);
-  const frame = frames[index];
+  // A photo can be removed from under the viewer (by its own QUITAR, or by an upload
+  // list change); fall back to the last frame rather than reading undefined.
+  const frame = frames[index] ?? frames[frames.length - 1];
   const { state: downloadState, download } = useDownloadFrame(frame);
 
   const { destination, progress, backdrop, chrome, lifted, origin } = useLiftTransition(
@@ -167,7 +173,7 @@ export function FrameViewer({ index: initial }: { index: number }) {
           </View>
 
           <View
-            className="absolute inset-x-0 gap-4 px-5"
+            className="absolute inset-x-0 gap-3 px-5"
             style={{ bottom: VIEWER_BOX.bottomInset - 118 }}
             pointerEvents="box-none">
             <View className="gap-1">
@@ -207,6 +213,30 @@ export function FrameViewer({ index: initial }: { index: number }) {
               <Text className="text-center text-[12px] text-muted">
                 No se pudo guardar. Inténtalo otra vez.
               </Text>
+            ) : null}
+
+            {/* Only a photograph the person added can be taken back out; the published
+                nine are the archive itself and stay. */}
+            {isUploadedFrame(frame) ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Quitar del archivo"
+                onPress={() =>
+                  confirmDelete({
+                    title: '¿Quitar esta foto?',
+                    message: 'Se borra del archivo y de la app. La copia que tengas en Fotos no se toca.',
+                    confirmLabel: 'Quitar',
+                    onConfirm: () => {
+                      removePhoto(uploadIdOf(frame));
+                      router.back();
+                    },
+                  })
+                }
+                className="items-center py-1">
+                <Text className="font-mono text-[11px] tracking-[0.14em] text-muted">
+                  QUITAR DEL ARCHIVO
+                </Text>
+              </Pressable>
             ) : null}
           </View>
         </Animated.View>

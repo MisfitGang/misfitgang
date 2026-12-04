@@ -4,7 +4,8 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
-import { archive, archiveCover, frames } from '@/features/archive/data/frames';
+import { archive, archiveCover } from '@/features/archive/data/frames';
+import { useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { ContactStrip } from '@/features/archive/components/contact-strip';
 import { Grain } from '@/features/archive/components/grain';
 import { Mark } from '@/features/archive/components/mark';
@@ -23,6 +24,7 @@ import { imageFade } from '@/lib/motion';
 export default function ArchiveScreen() {
   const name = useArchiveStore((s) => s.name);
   const label = useArchiveStore((s) => s.label);
+  const frames = useArchiveFrames();
 
   return (
     <View className="flex-1 bg-background">

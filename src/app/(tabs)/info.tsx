@@ -6,7 +6,8 @@ import { ScrollView, Share, Text, View } from 'react-native';
 import { Presets } from 'react-native-pulsar';
 
 import { Pressable } from '@/components/pressable';
-import { archive, frames } from '@/features/archive/data/frames';
+import { archive } from '@/features/archive/data/frames';
+import { useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { Grain } from '@/features/archive/components/grain';
 import { Mark } from '@/features/archive/components/mark';
 import { useArchiveStore } from '@/features/archive/store/archive-store';
@@ -21,6 +22,7 @@ export default function InfoScreen() {
   const [copied, setCopied] = useState(false);
   const name = useArchiveStore((s) => s.name);
   const label = useArchiveStore((s) => s.label);
+  const frames = useArchiveFrames();
 
   const copy = async () => {
     await Clipboard.setStringAsync(archive.shareUrl);
