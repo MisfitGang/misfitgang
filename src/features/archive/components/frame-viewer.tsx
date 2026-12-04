@@ -16,10 +16,10 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import { Grain } from '@/features/archive/components/grain';
-import { isUploadedFrame, uploadIdOf, useArchiveFrames } from '@/features/archive/lib/archive-frames';
+import { isUploadedFrame, useArchiveFrames } from '@/features/archive/lib/archive-frames';
+import { deletePhotoEverywhere, photoForFrame } from '@/features/archive/lib/sync-archive';
 import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
-import { useUploadsStore } from '@/features/archive/store/uploads-store';
 import { confirmDelete } from '@/lib/confirm';
 import { imageFade, springs, timing } from '@/lib/motion';
 
@@ -37,7 +37,6 @@ function downloadLabel(state: DownloadState): string {
 
 export function FrameViewer({ index: initial }: { index: number }) {
   const frames = useArchiveFrames();
-  const removePhoto = useUploadsStore((s) => s.removePhoto);
   const [index, setIndex] = useState(initial);
   // A photo can be removed from under the viewer (by its own QUITAR, or by an upload
   // list change); fall back to the last frame rather than reading undefined.
@@ -224,11 +223,13 @@ export function FrameViewer({ index: initial }: { index: number }) {
                 onPress={() =>
                   confirmDelete({
                     title: '¿Quitar esta foto?',
-                    message: 'Se borra del archivo y de la app. La copia que tengas en Fotos no se toca.',
+                    message:
+                      'Se borra de tu archivo en todos tus teléfonos. La copia que tengas en Fotos no se toca.',
                     confirmLabel: 'Quitar',
                     onConfirm: () => {
-                      removePhoto(uploadIdOf(frame));
+                      const photo = photoForFrame(frame.id);
                       router.back();
+                      if (photo) deletePhotoEverywhere(photo).catch(() => undefined);
                     },
                   })
                 }

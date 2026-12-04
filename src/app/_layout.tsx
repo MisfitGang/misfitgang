@@ -10,6 +10,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Newly } from '@newly/sdk-react-native';
 
+import { AuthGate } from '@/contexts/auth-gate';
+import { AuthProvider } from '@/contexts/auth-context';
 import { ThemeSwitchHost } from '@/components/theme-switch-host';
 import { hideExpoDeveloperUi } from '@/lib/dev-menu';
 import generatedAnalytics from '@/lib/newly-analytics.json';
@@ -98,27 +100,31 @@ export default function RootLayout() {
       <KeyboardProvider>
         <HeroUINativeProvider>
           <ThemeProvider value={colorScheme === 'light' ? archiveTheme : archiveTheme}>
-            <ThemeSwitchHost>
-              <StatusBar style="light" />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: '#0A0908' },
-                  animation: 'fade',
-                }}>
-                <Stack.Screen name="(tabs)" />
-                {/* The viewer: transparent, not animated by the router — the photograph
-                    lifts off the sheet under its own motion instead. */}
-                <Stack.Screen
-                  name="frame/[index]"
-                  options={{
-                    animation: 'none',
-                    presentation: 'transparentModal',
-                    contentStyle: { backgroundColor: 'transparent' },
-                  }}
-                />
-              </Stack>
-            </ThemeSwitchHost>
+            <AuthProvider>
+              <ThemeSwitchHost>
+                <StatusBar style="light" />
+                <AuthGate>
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: { backgroundColor: '#0A0908' },
+                      animation: 'fade',
+                    }}>
+                    <Stack.Screen name="(tabs)" />
+                    {/* The viewer: transparent, not animated by the router — the
+                        photograph lifts off the sheet under its own motion instead. */}
+                    <Stack.Screen
+                      name="frame/[index]"
+                      options={{
+                        animation: 'none',
+                        presentation: 'transparentModal',
+                        contentStyle: { backgroundColor: 'transparent' },
+                      }}
+                    />
+                  </Stack>
+                </AuthGate>
+              </ThemeSwitchHost>
+            </AuthProvider>
           </ThemeProvider>
         </HeroUINativeProvider>
       </KeyboardProvider>
