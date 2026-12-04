@@ -1,6 +1,8 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Native-prop colour values — the one sanctioned place for literal colours, used by
+ * surfaces Uniwind cannot style (NativeTabs, glass, status bar). These are THE ARCHIVE'S
+ * values from design/DESIGN.md: ink, paper, graphite, ash, hairline. Never introduce a
+ * hue here; the only colour in this app lives inside the photographs.
  */
 
 import '@/global.css';
@@ -8,33 +10,38 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F6F6F5',
+    background: '#0A0908',
+    backgroundElement: '#232326',
+    backgroundSelected: '#2E2E32',
+    textSecondary: '#9A9A9E',
   },
+  light: {
+    text: '#F6F6F5',
+    background: '#0A0908',
+    backgroundElement: '#232326',
+    backgroundSelected: '#2E2E32',
+    textSecondary: '#9A9A9E',
+  },
+} as const;
+
+/** The raw palette, for native props that take a real colour value. */
+export const Archive = {
+  ink: '#0A0908',
+  paper: '#F6F6F5',
+  graphite: '#232326',
+  ash: '#9A9A9E',
+  hairline: 'rgba(255,255,255,0.10)',
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {

@@ -1,6 +1,7 @@
 {
-  "ingestKey": "",
-  "apiUrl": "",
+  "ingestKey": "niak_rv-wSONZxisuu-G6TYblBpV1kjtdDnGb",
+  "apiUrl": "https://api.newly.app",
   "enabled": true,
-  "samplingRate": null
+  "samplingRate": 1,
+  "projectId": "b3c1c7f4-07f8-47bc-aeed-83c94d212f51"
 }

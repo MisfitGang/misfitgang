@@ -1,0 +1,100 @@
+import type { ImageSourcePropType } from 'react-native';
+
+/**
+ * Pairo's archive — the eight frames of Misfit Gang, in the archive's own order and
+ * with its own titles. The photographs are bundled (assets/archive) so the archive
+ * opens instantly, offline, with no spinner between frames.
+ */
+export type Frame = {
+  id: string;
+  /** The frame's number on the contact sheet, zero-padded. */
+  number: string;
+  title: string;
+  source: ImageSourcePropType;
+  /** width / height — the frame keeps its own proportions everywhere it appears. */
+  aspect: number;
+  /** The first words of Pairo's statement, shown while the full text is elsewhere. */
+  caption: string;
+};
+
+export const archiveCover = require('../../../../assets/archive/cover.jpg') as ImageSourcePropType;
+
+export const frames: Frame[] = [
+  {
+    id: 'reja',
+    number: '01',
+    title: 'Reja',
+    source: require('../../../../assets/archive/p01.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'Contra la reja, a pleno sol.',
+  },
+  {
+    id: 'rampa',
+    number: '02',
+    title: 'Rampa',
+    source: require('../../../../assets/archive/p02.jpg') as ImageSourcePropType,
+    aspect: 1091 / 1939,
+    caption: 'La rampa de metal y el reflejo.',
+  },
+  {
+    id: 'jardin',
+    number: '03',
+    title: 'Jardín',
+    source: require('../../../../assets/archive/p03.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'Una hoja roja entre el amarillo.',
+  },
+  {
+    id: 'sombrero',
+    number: '04',
+    title: 'Sombrero',
+    source: require('../../../../assets/archive/p04.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'Detrás de las hojas, el sombrero.',
+  },
+  {
+    id: 'follaje',
+    number: '05',
+    title: 'Follaje',
+    source: require('../../../../assets/archive/p05.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'La chaqueta cayendo del hombro.',
+  },
+  {
+    id: 'esquina',
+    number: '06',
+    title: 'Esquina',
+    source: require('../../../../assets/archive/p06.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'Un café bajo el neón de la esquina.',
+  },
+  {
+    id: 'columna',
+    number: '07',
+    title: 'Columna',
+    source: require('../../../../assets/archive/p07.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'Apoyada en la columna naranja.',
+  },
+  {
+    id: 'asomada',
+    number: '08',
+    title: 'Asomada',
+    source: require('../../../../assets/archive/p08.jpg') as ImageSourcePropType,
+    aspect: 1080 / 1920,
+    caption: 'Asomada, la mitad del rostro.',
+  },
+];
+
+export const archive = {
+  name: 'Misfit Gang',
+  author: 'Pairo',
+  kind: 'Archivo fotográfico',
+  statement:
+    'Pairo.– Después de perder el acceso a todos mis perfiles, no tengo energía para volver a redes sociales, pero trabajo de manera independiente, quiera o no debo hacerlo..',
+  social: 'Sin acceso activo',
+  archiveLabel: 'Misfit Gang · Trabajo independiente',
+  shareUrl: 'https://misfitgang.lovable.app',
+} as const;
+
+export const frameCount = (): string => String(frames.length).padStart(2, '0');

@@ -25,23 +25,60 @@
 /* Brand accent (primary action color), per color scheme. OKLCH like HeroUI.
  * The scaffold default is Newly pink (the app icon's magenta) so the Welcome
  * screen is on-brand out of the box; lock_design replaces it with the app's own. */
+/* Misfit Gang is a darkroom, not a light-mode app: both variants carry the same
+ * achromatic values (see design/DESIGN.md). There is deliberately NO hue in the
+ * chrome — the only colour on screen lives inside the photographs. */
 @layer theme {
   :root {
     @variant light {
-      --accent: oklch(0.66 0.26 325);
-      --accent-foreground: oklch(0.99 0 0);
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --surface: oklch(0.2 0.003 260);
+      --surface-secondary: oklch(0.24 0.003 260);
+      --surface-tertiary: oklch(0.28 0.003 260);
+      --muted: oklch(0.68 0.005 260);
+      --border: oklch(1 0 0 / 0.1);
+      --separator: oklch(1 0 0 / 0.1);
+      --default: oklch(0.24 0.003 260);
+      --default-foreground: oklch(0.97 0 0);
+      --accent: oklch(0.97 0 0);
+      --accent-foreground: oklch(0.15 0 0);
+      --accent-soft: oklch(0.97 0 0 / 0.12);
+      --accent-soft-foreground: oklch(0.97 0 0);
     }
     @variant dark {
-      --accent: oklch(0.72 0.22 325);
-      --accent-foreground: oklch(0.16 0 0);
+      --background: oklch(0.13 0 0);
+      --foreground: oklch(0.97 0 0);
+      --surface: oklch(0.2 0.003 260);
+      --surface-secondary: oklch(0.24 0.003 260);
+      --surface-tertiary: oklch(0.28 0.003 260);
+      --muted: oklch(0.68 0.005 260);
+      --border: oklch(1 0 0 / 0.1);
+      --separator: oklch(1 0 0 / 0.1);
+      --default: oklch(0.24 0.003 260);
+      --default-foreground: oklch(0.97 0 0);
+      --accent: oklch(0.97 0 0);
+      --accent-foreground: oklch(0.15 0 0);
+      --accent-soft: oklch(0.97 0 0 / 0.12);
+      --accent-soft-foreground: oklch(0.97 0 0);
     }
   }
 }
 
 /* Base corner radius — the DENSITY dial's lever. Every rounded-* utility derives
- * from this (HeroUI: --radius-2xl = --radius * 2, etc.). Larger = softer/cozier. */
+ * from this (HeroUI: --radius-2xl = --radius * 2, etc.). Spacious for this app:
+ * the frames are prints on a table, not chips in a list. */
 @theme {
-  --radius: 0.75rem;
+  --radius: 1rem;
+
+  /* Type — Inter Tight for the masthead, Plus Jakarta Sans for the UI, loaded at
+   * runtime in src/app/_layout.tsx. The annotation face is the system monospace
+   * (SF Mono on iOS), which is exactly the contact-sheet voice. */
+  --font-display: 'InterTight-600';
+  --font-sans: 'PlusJakarta-400';
+  /* `font-medium` is Tailwind's weight utility, so the 500 face gets its own name. */
+  --font-ui: 'PlusJakarta-500';
+  --font-mono: ui-monospace;
 }
 /* @newly:tokens:end */
 

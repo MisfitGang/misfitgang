@@ -1,8 +1,10 @@
 import '@/global.css';
 
 import Constants from 'expo-constants';
-import { DarkTheme, DefaultTheme, Slot, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { HeroUINativeProvider } from 'heroui-native';
+import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -23,8 +25,6 @@ type NewlyAnalyticsExtra = {
 // which ships empty. They are deliberately NOT in app.json `expo.extra`: everything under
 // `extra` is a native input, so a per-project value there gives the project its own
 // fingerprint and costs it a full native build instead of the shared pre-built shell.
-// Projects scaffolded before the move still carry the four keys in `extra`, so that stays
-// the fallback.
 const generated = generatedAnalytics as {
   ingestKey?: string;
   apiUrl?: string;
@@ -50,9 +50,6 @@ const newlyIngestKey = typeof analytics.ingestKey === 'string' ? analytics.inges
 const newlyApiUrl = typeof analytics.apiUrl === 'string' ? analytics.apiUrl : '';
 const newlyAnalyticsSampling = typeof analytics.sampling === 'number' ? analytics.sampling : undefined;
 
-// Expo's floating gear and developer menu belong to whoever is debugging Expo, not to
-// the person looking at their own app. See src/lib/dev-menu.ts for why this is JS and
-// not an app.json plugin option.
 hideExpoDeveloperUi();
 
 if (analytics.enabled !== false && newlyIngestKey && newlyApiUrl) {
@@ -63,31 +60,61 @@ if (analytics.enabled !== false && newlyIngestKey && newlyApiUrl) {
   });
 }
 
-// Color scheme is driven by app.json `userInterfaceStyle` (automatic / light / dark) —
-// set by the design system at lock time. Uniwind follows the system color scheme by
-// default (adaptive themes), so the HeroUI/Uniwind design tokens switch light/dark on
-// their own; we only mirror it into React Navigation's theme here.
-//
-// KeyboardProvider (react-native-keyboard-controller) is mounted once at the root so any
-// screen can use KeyboardAwareScrollView / keyboard hooks for proper form handling — this
-// is the keyboard library the design system mandates over RN's KeyboardAvoidingView. It is
-// pre-baked into the scaffold (along with MMKV for persistence and Skia for charts) so the
-// native module set is fixed up front and screen work hot-reloads without a native rebuild.
+// The archive's own two faces, loaded at runtime so the masthead is Inter Tight and the
+// UI is Plus Jakarta Sans on both platforms — the same pairing the web app uses.
+const fonts = {
+  'InterTight-600': require('../../assets/fonts/InterTight-600.ttf'),
+  'InterTight-500': require('../../assets/fonts/InterTight-500.ttf'),
+  'PlusJakarta-400': require('../../assets/fonts/PlusJakarta-400.ttf'),
+  'PlusJakarta-500': require('../../assets/fonts/PlusJakarta-500.ttf'),
+};
+
+// Misfit Gang is dark only: the archive is a darkroom, and the tokens carry the same
+// achromatic values in both variants (see design/DESIGN.md). Navigation chrome always
+// takes the dark palette, whatever the system setting, so the app never flashes white.
+const archiveTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: '#0A0908',
+    card: '#0A0908',
+    text: '#F6F6F5',
+    border: 'rgba(255,255,255,0.10)',
+    primary: '#F6F6F5',
+  },
+};
+
 export default function RootLayout() {
+  const [loaded] = useFonts(fonts);
   const colorScheme = useColorScheme();
+
+  if (!loaded) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider>
         <HeroUINativeProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-            {/* ThemeSwitchHost is always mounted (zero cost when unused) so any theme
-                toggle switches via useThemeSwitch() and the circular reveal plays. */}
+          <ThemeProvider value={colorScheme === 'light' ? archiveTheme : archiveTheme}>
             <ThemeSwitchHost>
-              {/* The scaffold boots straight into src/app/index.tsx (the Newly welcome
-                  screen), no tab bar. src/components/app-tabs.tsx is the NativeTabs
-                  reference: when the app has tab routes, render <AppTabs /> here
-                  instead of <Slot /> (explore.tsx is its second tab). */}
-              <Slot />
+              <StatusBar style="light" />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: '#0A0908' },
+                  animation: 'fade',
+                }}>
+                <Stack.Screen name="(tabs)" />
+                {/* The viewer: transparent, not animated by the router — the photograph
+                    lifts off the sheet under its own motion instead. */}
+                <Stack.Screen
+                  name="frame/[index]"
+                  options={{
+                    animation: 'none',
+                    presentation: 'transparentModal',
+                    contentStyle: { backgroundColor: 'transparent' },
+                  }}
+                />
+              </Stack>
             </ThemeSwitchHost>
           </ThemeProvider>
         </HeroUINativeProvider>
