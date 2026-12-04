@@ -65,38 +65,39 @@ export function FrameViewer({ index: initial }: { index: number }) {
     setTimeout(() => router.back(), 240);
   };
 
-  // There is deliberately no tap-to-close gesture here. A tap gesture wrapped around the
-  // whole screen also fires when a button inside it is tapped, so "Guardar en selección"
-  // would dismiss the viewer instead of keeping the frame. The design closes the viewer
-  // with the close glyph or a downward pull, both of which are explicit.
-
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-22, 22])
-    .failOffsetY([-18, 18])
-    .onEnd((e) => {
-      'worklet';
-      if (e.translationX < -60) scheduleOnRN(goTo, index + 1);
-      else if (e.translationX > 60) scheduleOnRN(goTo, index - 1);
-    });
-
-  const pullDown = Gesture.Pan()
-    .activeOffsetY([10, 999])
-    .failOffsetX([-20, 20])
+  // One pan for both directions. Two pans raced against each other never both got a
+  // chance at the touch: whichever activated first swallowed it, and a slow downward
+  // drag was the loser. A single gesture reads the direction on release instead.
+  //
+  // There is deliberately no tap-to-close gesture. A tap wrapped around the whole screen
+  // also fires when a button inside it is tapped, so "Guardar en selección" would dismiss
+  // the viewer instead of keeping the frame.
+  const pan = Gesture.Pan()
     .onUpdate((e) => {
       'worklet';
-      // The print follows the finger down, so a slow drag reads as picking it up off the
-      // table rather than as a gesture that may or may not take.
-      drag.set(Math.max(0, e.translationY));
+      // A downward pull moves the print with the finger, so the gesture is felt while it
+      // happens rather than only judged on release.
+      if (Math.abs(e.translationY) > Math.abs(e.translationX)) {
+        drag.set(Math.max(0, e.translationY));
+      }
     })
     .onEnd((e) => {
       'worklet';
-      // Either a deliberate drag or a quick throw puts it back.
-      const thrown = e.translationY > 80 || (e.translationY > 24 && e.velocityY > 700);
-      if (thrown) {
-        scheduleOnRN(close);
+      const vertical = Math.abs(e.translationY) >= Math.abs(e.translationX);
+
+      if (vertical) {
+        // Either a deliberate pull or a quick throw puts the print back on the sheet.
+        const thrown = e.translationY > 80 || (e.translationY > 24 && e.velocityY > 700);
+        if (thrown) {
+          scheduleOnRN(close);
+          return;
+        }
+        drag.set(withSpring(0, springs.settle));
         return;
       }
-      drag.set(withSpring(0, springs.settle));
+
+      if (e.translationX < -60) scheduleOnRN(goTo, index + 1);
+      else if (e.translationX > 60) scheduleOnRN(goTo, index - 1);
     });
 
   const photoStyle = useAnimatedStyle(() => {
@@ -122,7 +123,7 @@ export function FrameViewer({ index: initial }: { index: number }) {
   const chromeStyle = useAnimatedStyle(() => ({ opacity: chrome.get() }));
 
   return (
-    <GestureDetector gesture={Gesture.Race(pullDown, swipe)}>
+    <GestureDetector gesture={pan}>
       <View className="flex-1">
         <Animated.View style={backdropStyle} className="absolute inset-0 bg-background">
           <Grain opacity={0.3} />
@@ -142,8 +143,8 @@ export function FrameViewer({ index: initial }: { index: number }) {
               glyph and counter are the only way out of here — so the ink deepens under
               them rather than trusting the picture to stay dark. */}
           <LinearGradient
-            colors={['rgba(10,9,8,0.7)', 'rgba(10,9,8,0)']}
-            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 150 }}
+            colors={['rgba(10,9,8,0.85)', 'rgba(10,9,8,0)']}
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 170 }}
             pointerEvents="none"
           />
           <View
@@ -155,7 +156,7 @@ export function FrameViewer({ index: initial }: { index: number }) {
               className="size-11 items-center justify-center rounded-full border border-border bg-surface/80">
               <SymbolView name="xmark" size={15} tintColor="#F6F6F5" />
             </Pressable>
-            <Text className="font-mono text-[12px] tracking-[0.14em] text-muted">
+            <Text className="font-mono text-[12px] tracking-[0.14em] text-foreground/70">
               {frame.number} / {String(frames.length).padStart(2, '0')}
             </Text>
           </View>
