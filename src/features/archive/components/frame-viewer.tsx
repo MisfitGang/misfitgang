@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -39,6 +40,9 @@ export function FrameViewer({ index: initial }: { index: number }) {
   // 1 = the photograph is held up. Swiping a sideways frame out drops it to 0, swaps
   // the picture, and brings the next one up — the print changes hands, not the page.
   const hold = useSharedValue(1);
+  // How far the photograph has been pulled down, so a slow drag follows the finger
+  // instead of waiting for the release to decide anything.
+  const drag = useSharedValue(0);
 
   // Only the frame that was tapped travels; the frames swiped to after it are already
   // held up, so they land in place and just change hands.
@@ -61,10 +65,10 @@ export function FrameViewer({ index: initial }: { index: number }) {
     setTimeout(() => router.back(), 240);
   };
 
-  const tap = Gesture.Tap().onEnd(() => {
-    'worklet';
-    scheduleOnRN(close);
-  });
+  // There is deliberately no tap-to-close gesture here. A tap gesture wrapped around the
+  // whole screen also fires when a button inside it is tapped, so "Guardar en selección"
+  // would dismiss the viewer instead of keeping the frame. The design closes the viewer
+  // with the close glyph or a downward pull, both of which are explicit.
 
   const swipe = Gesture.Pan()
     .activeOffsetX([-22, 22])
@@ -76,11 +80,23 @@ export function FrameViewer({ index: initial }: { index: number }) {
     });
 
   const pullDown = Gesture.Pan()
-    .activeOffsetY([26, 999])
+    .activeOffsetY([10, 999])
     .failOffsetX([-20, 20])
+    .onUpdate((e) => {
+      'worklet';
+      // The print follows the finger down, so a slow drag reads as picking it up off the
+      // table rather than as a gesture that may or may not take.
+      drag.set(Math.max(0, e.translationY));
+    })
     .onEnd((e) => {
       'worklet';
-      if (e.translationY > 80) scheduleOnRN(close);
+      // Either a deliberate drag or a quick throw puts it back.
+      const thrown = e.translationY > 80 || (e.translationY > 24 && e.velocityY > 700);
+      if (thrown) {
+        scheduleOnRN(close);
+        return;
+      }
+      drag.set(withSpring(0, springs.settle));
     });
 
   const photoStyle = useAnimatedStyle(() => {
@@ -90,14 +106,15 @@ export function FrameViewer({ index: initial }: { index: number }) {
     const y = start.y + (destination.y - start.y) * p;
     const w = start.width + (destination.width - start.width) * p;
     const h = start.height + (destination.height - start.height) * p;
+    const pulled = drag.get();
     return {
       left: x,
-      top: y,
+      top: y + pulled,
       width: w,
       height: h,
       opacity: held,
       borderRadius: 16 * (1 - p) + 2 * p,
-      transform: [{ scale: 0.94 + 0.06 * held }],
+      transform: [{ scale: (0.94 + 0.06 * held) * (1 - Math.min(pulled, 160) / 2400) }],
     };
   });
 
@@ -105,7 +122,7 @@ export function FrameViewer({ index: initial }: { index: number }) {
   const chromeStyle = useAnimatedStyle(() => ({ opacity: chrome.get() }));
 
   return (
-    <GestureDetector gesture={Gesture.Race(pullDown, swipe, tap)}>
+    <GestureDetector gesture={Gesture.Race(pullDown, swipe)}>
       <View className="flex-1">
         <Animated.View style={backdropStyle} className="absolute inset-0 bg-background">
           <Grain opacity={0.3} />
@@ -121,8 +138,16 @@ export function FrameViewer({ index: initial }: { index: number }) {
         </Animated.View>
 
         <Animated.View style={chromeStyle} className="flex-1" pointerEvents="box-none">
+          {/* A photograph is often pale at the top (a sky, a lit wall), and the close
+              glyph and counter are the only way out of here — so the ink deepens under
+              them rather than trusting the picture to stay dark. */}
+          <LinearGradient
+            colors={['rgba(10,9,8,0.7)', 'rgba(10,9,8,0)']}
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 150 }}
+            pointerEvents="none"
+          />
           <View
-            className="flex-row items-center justify-between px-5 pt-safe-offset-2"
+            className="flex-row items-center justify-between px-5 pt-safe-offset-4"
             pointerEvents="box-none">
             <Pressable
               accessibilityLabel="Cerrar"
