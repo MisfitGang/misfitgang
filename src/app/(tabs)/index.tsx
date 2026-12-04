@@ -21,7 +21,7 @@ export default function ArchiveScreen() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerClassName="pb-safe-offset-22">
+        contentContainerClassName="pb-safe-offset-28">
         <View className="h-[520px] w-full overflow-hidden bg-background">
           <Image
             source={archiveCover}
