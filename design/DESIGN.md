@@ -106,7 +106,7 @@ share belongs on mobile.
 │  │ Ver galería →│ │  Info  │  │   white pill / hairline pill
 │  └──────────────┘ └────────┘  │
 │                               │
-│  HOJA DE CONTACTOS            │   mono 11, ash, tracking wide
+│  NUEVAS SUBIDAS               │   mono 11, ash, tracking wide
 │  ┌──┐┌──┐┌──┐┌──┐ →           │   horizontal strip, 88pt frames
 │  │01││02││03││04│             │   number under each, mono
 │  └──┘└──┘└──┘└──┘             │

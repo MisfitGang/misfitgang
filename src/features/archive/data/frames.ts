@@ -93,7 +93,7 @@ export const archive = {
   statement:
     'Pairo.– Después de perder el acceso a todos mis perfiles, no tengo energía para volver a redes sociales, pero trabajo de manera independiente, quiera o no debo hacerlo..',
   social: 'Sin acceso activo',
-  archiveLabel: 'Misfit Gang · Trabajo independiente',
+  archiveLabel: 'Misfit Gang',
   shareUrl: 'https://misfitgang.lovable.app',
 } as const;
 

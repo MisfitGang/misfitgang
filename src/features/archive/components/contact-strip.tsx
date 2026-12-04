@@ -33,7 +33,7 @@ export function ContactStrip() {
           router.navigate('/seleccion');
         }}
         className="flex-row items-baseline justify-between">
-        <Text className="font-mono text-[11px] tracking-[0.18em] text-muted">HOJA DE CONTACTOS</Text>
+        <Text className="font-mono text-[11px] tracking-[0.18em] text-muted">NUEVAS SUBIDAS</Text>
         <Text className="font-mono text-[11px] text-muted">
           SELECCIÓN {String(saved.length).padStart(2, '0')} / {frameCount()}
         </Text>
