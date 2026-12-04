@@ -8,6 +8,8 @@ type ConfirmDeleteOptions = {
   message?: string;
   /** Label for the destructive button (default "Delete"). */
   confirmLabel?: string;
+  /** Label for the cancel button (default "Cancelar": this app speaks Spanish). */
+  cancelLabel?: string;
   /** Runs ONLY if the user confirms. */
   onConfirm: () => void;
 };
@@ -19,10 +21,16 @@ type ConfirmDeleteOptions = {
  *
  *   onPress={() => confirmDelete({ title: 'Delete workout?', onConfirm: () => removeWorkout(id) })}
  */
-export function confirmDelete({ title = 'Delete?', message, confirmLabel = 'Delete', onConfirm }: ConfirmDeleteOptions): void {
+export function confirmDelete({
+  title = '¿Quitar?',
+  message,
+  confirmLabel = 'Quitar',
+  cancelLabel = 'Cancelar',
+  onConfirm,
+}: ConfirmDeleteOptions): void {
   Presets.System.notificationWarning();
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
+    { text: cancelLabel, style: 'cancel' },
     { text: confirmLabel, style: 'destructive', onPress: onConfirm },
   ]);
 }
