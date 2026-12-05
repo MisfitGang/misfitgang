@@ -1,7 +1,14 @@
 import '@/global.css';
 
+import * as SplashScreen from 'expo-splash-screen';
+
+import { BootCover } from '@/features/boot/components/boot-cover';
+
+// Held until the boot clip has its first frame on screen: the OS splash and the clip are
+// both the mark on black, so the hand-over is invisible only if we control when it happens.
+SplashScreen.preventAutoHideAsync();
+
 import Constants from 'expo-constants';
-import { Image } from 'expo-image';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { HeroUINativeProvider } from 'heroui-native';
@@ -92,20 +99,9 @@ export default function RootLayout() {
   const [loaded] = useFonts(fonts);
   const colorScheme = useColorScheme();
 
-  // Until the two fonts are in, render the archive's own start card rather than nothing:
-  // a blank frame here was what read as a white flash on Android, because the native
-  // window sits behind the empty view.
-  if (!loaded) {
-    return (
-      <View className="flex-1 items-center justify-center bg-background">
-        <Image
-          source={require('../../assets/images/icon.png')}
-          contentFit="contain"
-          style={{ width: 148, height: 148 }}
-        />
-      </View>
-    );
-  }
+  // Until the two fonts are in, keep the window black rather than empty: a blank frame
+  // here read as a white flash on Android, because the native window sits behind the view.
+  if (!loaded) return <View className="flex-1 bg-background" />;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -132,6 +128,7 @@ export default function RootLayout() {
                   }}
                 />
               </Stack>
+              <BootCover />
             </ThemeSwitchHost>
           </ThemeProvider>
         </HeroUINativeProvider>

@@ -208,6 +208,45 @@ paper and a success haptic. Never again after that.
 - No cream/terracotta. ✔
 - Seed content is the archive's own eight titled frames, not habit names or deck names. ✔
 
+## The boot screen — the supplied clip
+
+Spec from `.newly/attachments/MGvertical.mp4` (4.96 s, 576×1024, 30 fps, cropped to the phone
+in `info.txt`). The owner filmed this themselves and asked for it as the loading page, so it
+**is** the design, not a reference to reinterpret.
+
+1. **What it shows.** A black screen out of which the archive's mark ignites: the arched "M"
+   monogram and the *Misfit Gang* script under it, both glowing white, breathing and
+   sharpening, with a soft grey haze behind them that drifts and lifts; at the end the mark
+   is fully lit and the haze spreads into a wide vignette.
+2. **Elements, measured.**
+   - Background: pure `#000000` at the edges (sampled 0,0,0), rising to a mid grey blur behind
+     the mark (`#868686` at its brightest, f2/f4.9 at y≈700 of 1024).
+   - The mark: white glowing stroke, about 1px→3px core with a wide bloom; occupies ~62% of
+     the width, centred horizontally, its optical centre at ~52% of the height.
+   - The script "Misfit Gang": white glowing script, ~55% of the width, sitting on the
+     monogram's baseline at ~65% of the height.
+   - No other UI, no text, no spinner.
+3. **Motion.** t=0–0.6 s almost black with the faintest grey smear; the mark appears at
+   ~0.8 s as a dim ghost, and from 1.0 s to 3.5 s it sharpens and brightens (the bloom grows,
+   the stroke turns white) while the haze behind it swells; 3.5–5.0 s the mark holds, fully
+   lit, and the haze pushes outward past the frame. The change is even and rhythmic across the
+   whole screen, i.e. **timed, not touched**. Built as the real clip, looping is not wanted:
+   it plays once, then hands over.
+4. **Handover.** Inferred: the video never shows the app. The clip plays once on a black
+   surface, then cross-fades into Archivo. A tap anywhere skips it. Nothing in it is a
+   control; it is a loading page, so it also cannot be swiped away by accident.
+5. **When it shows.** Only on a cold start (first mount of the app), not on every return from
+   the background and not on a phone that is already running — a four-second gate every time
+   the person glances back at the app would be the opposite of help. Inferred, and chosen so
+   the archive is not slowed down on repeat visits.
+6. **Native side.** The platform splash before JS loads uses the same mark on `#0A0908`
+   (`expo-splash-screen` in `app.json`), so the hand-off from the OS splash to the clip is
+   black-to-black instead of the old blue/white flash.
+
+**Done means:** cold start shows black, the mark ignites exactly as the clip does, then
+cross-fades to Archivo; a second open of the app goes straight to Archivo; nothing else on
+any screen changed.
+
 ## What makes it unmistakable
 
 Matte black with no hue, grain over the chrome, mono frame numbers annotating full-colour
