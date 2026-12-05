@@ -95,10 +95,10 @@ share belongs on mobile.
 ```
 ┌───────────────────────────────┐
 │                               │   ink, safe-area top
-│      cover photo, grayscale   │   ← bleeds to both edges, scrolls under
+│      cover photo, grayscale   │   ← bleeds to both edges, adaptative
 │      full bleed, grain 4%     │
 │                               │
-│  \ ∵ /                        │   mono, ash
+│ ＼⍩／                          │   mono, ash
 │  Misfit Gang                  │   Inter Tight 48, paper
 │  Pairo · Archivo fotográfico  │   body 15, ash
 │  (8)                          │
