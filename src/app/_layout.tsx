@@ -1,11 +1,12 @@
 import '@/global.css';
 
 import Constants from 'expo-constants';
+import { Image } from 'expo-image';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { HeroUINativeProvider } from 'heroui-native';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Newly } from '@newly/sdk-react-native';
@@ -91,7 +92,20 @@ export default function RootLayout() {
   const [loaded] = useFonts(fonts);
   const colorScheme = useColorScheme();
 
-  if (!loaded) return null;
+  // Until the two fonts are in, render the archive's own start card rather than nothing:
+  // a blank frame here was what read as a white flash on Android, because the native
+  // window sits behind the empty view.
+  if (!loaded) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background">
+        <Image
+          source={require('../../assets/images/icon.png')}
+          contentFit="contain"
+          style={{ width: 148, height: 148 }}
+        />
+      </View>
+    );
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

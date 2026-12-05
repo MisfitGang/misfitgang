@@ -7,9 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "expobase",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0A0908",
     "ios": {},
     "android": {
       "package": "app.newly.preview",
+      "backgroundColor": "#0A0908",
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -35,7 +37,7 @@
         {
           "backgroundColor": "#0A0908",
           "image": "./assets/images/icon.png",
-          "imageWidth": 132,
+          "imageWidth": 160,
           "resizeMode": "contain"
         }
       ],
