@@ -2,7 +2,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Presets } from 'react-native-pulsar';
 
-import { syncArchive } from '@/features/archive/lib/sync-archive';
 import { storePickedPhoto, useUploadsStore } from '@/features/archive/store/uploads-store';
 
 export type AddState = 'idle' | 'adding' | 'denied' | 'failed';
@@ -48,11 +47,6 @@ export function useAddPhotos() {
       addPhotos(stored);
       Presets.System.notificationSuccess();
       setState('idle');
-
-      // The photographs are on the phone already; sending them to the account is what
-      // puts them on the person's other phones. A failed sync must not undo the add:
-      // the next open retries it.
-      syncArchive().catch(() => undefined);
     } catch {
       Presets.System.notificationWarning();
       setState('failed');

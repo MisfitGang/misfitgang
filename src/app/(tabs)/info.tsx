@@ -6,7 +6,6 @@ import { ScrollView, Share, Text, View } from 'react-native';
 import { Presets } from 'react-native-pulsar';
 
 import { Pressable } from '@/components/pressable';
-import { useAuth } from '@/contexts/auth-context';
 import { archive } from '@/features/archive/data/frames';
 import { useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { Grain } from '@/features/archive/components/grain';
@@ -21,7 +20,6 @@ import { useArchiveStore } from '@/features/archive/store/archive-store';
  */
 export default function InfoScreen() {
   const [copied, setCopied] = useState(false);
-  const { user } = useAuth();
   const name = useArchiveStore((s) => s.name);
   const label = useArchiveStore((s) => s.label);
   const frames = useArchiveFrames();
@@ -85,19 +83,6 @@ export default function InfoScreen() {
               <Text className="text-[13px] text-muted">Fotografías</Text>
               <Text className="text-[15px] text-foreground">{frames.length}</Text>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Cuenta"
-              onPress={() => router.navigate('/cuenta')}
-              className="flex-row items-center justify-between gap-1">
-              <View className="flex-1 gap-1">
-                <Text className="text-[13px] text-muted">Cuenta</Text>
-                <Text numberOfLines={1} className="text-[15px] text-foreground">
-                  {user?.email ?? 'Sin cuenta'}
-                </Text>
-              </View>
-              <Text className="font-mono text-[10px] tracking-[0.14em] text-muted">ABRIR</Text>
-            </Pressable>
           </View>
         </View>
       </View>
