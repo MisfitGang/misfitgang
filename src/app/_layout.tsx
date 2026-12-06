@@ -1,19 +1,11 @@
 import '@/global.css';
 
-import * as SplashScreen from 'expo-splash-screen';
-
-import { BootCover } from '@/features/boot/components/boot-cover';
-
-// Held until the boot clip has its first frame on screen: the OS splash and the clip are
-// both the mark on black, so the hand-over is invisible only if we control when it happens.
-SplashScreen.preventAutoHideAsync();
-
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { HeroUINativeProvider } from 'heroui-native';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme, View } from 'react-native';
+import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Newly } from '@newly/sdk-react-native';
@@ -99,9 +91,7 @@ export default function RootLayout() {
   const [loaded] = useFonts(fonts);
   const colorScheme = useColorScheme();
 
-  // Until the two fonts are in, keep the window black rather than empty: a blank frame
-  // here read as a white flash on Android, because the native window sits behind the view.
-  if (!loaded) return <View className="flex-1 bg-background" />;
+  if (!loaded) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -128,7 +118,6 @@ export default function RootLayout() {
                   }}
                 />
               </Stack>
-              <BootCover />
             </ThemeSwitchHost>
           </ThemeProvider>
         </HeroUINativeProvider>
