@@ -102,7 +102,12 @@ export const archive = {
   kind: 'Archivo fotográfico',
   statement:
     'Pairo.– Después de perder el acceso a todos mis perfiles, no tengo energía para volver a redes sociales, pero trabajo de manera independiente, quiera o no debo hacerlo..',
-  social: 'Sin acceso activo',
+  // The archive's public surfaces. 500px is where Pairo's work can be watched now;
+  // mail is the one address he answers at, so the app opens it rather than printing it.
+  socials: [
+    { label: '500px', handle: 'pairomisfitg', url: 'https://500px.com/p/pairomisfitg' },
+  ],
+  contactEmail: 'MisfitGangRs@proton.me',
   archiveLabel: 'Misfit Gang',
   shareUrl: 'https://misfitgang.lovable.app',
 } as const;

@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { ScrollView, Share, Text, View } from 'react-native';
+import { Linking, ScrollView, Share, Text, View } from 'react-native';
 import { Presets } from 'react-native-pulsar';
 
 import { Pressable } from '@/components/pressable';
@@ -20,6 +20,7 @@ import { useArchiveStore } from '@/features/archive/store/archive-store';
  */
 export default function InfoScreen() {
   const [copied, setCopied] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
   const name = useArchiveStore((s) => s.name);
   const label = useArchiveStore((s) => s.label);
   const frames = useArchiveFrames();
@@ -34,6 +35,22 @@ export default function InfoScreen() {
   const share = async () => {
     Presets.System.selection();
     await Share.share({ message: `${name} · ${archive.author} — ${archive.shareUrl}` });
+  };
+
+  // A mailto link is the one address the phone always answers: it opens whichever mail
+  // app the person already uses, with the archive in the subject.
+  const write = async () => {
+    Presets.System.selection();
+    const url = `mailto:${archive.contactEmail}?subject=${encodeURIComponent('Misfit Gang')}`;
+    const supported = await Linking.canOpenURL(url);
+    if (supported) await Linking.openURL(url);
+  };
+
+  const copyEmail = async () => {
+    await Clipboard.setStringAsync(archive.contactEmail);
+    Presets.System.notificationSuccess();
+    setEmailCopied(true);
+    setTimeout(() => setEmailCopied(false), 2200);
   };
 
   return (
@@ -64,9 +81,27 @@ export default function InfoScreen() {
           <Mark className="text-center" />
 
           <View className="gap-5 border-t border-border pt-6">
-            <View className="gap-1">
+            <View className="gap-2">
               <Text className="text-[13px] text-muted">Redes sociales</Text>
-              <Text className="text-[15px] text-foreground">{archive.social}</Text>
+              {archive.socials.map((social) => (
+                <Pressable
+                  key={social.url}
+                  accessibilityRole="link"
+                  accessibilityLabel={`Abrir ${social.label} de ${social.handle}`}
+                  onPress={async () => {
+                    Presets.System.selection();
+                    const supported = await Linking.canOpenURL(social.url);
+                    if (supported) await Linking.openURL(social.url);
+                  }}
+                  className="flex-row items-center justify-between gap-3 rounded-xl border border-border bg-surface-secondary px-4 py-3">
+                  <View className="gap-0.5">
+                    <Text className="text-[15px] text-foreground">{social.label}</Text>
+                    <Text className="font-mono text-[11px] text-muted">@{social.handle}</Text>
+                  </View>
+                  {/* A text glyph: SymbolView draws nothing on Android. */}
+                  <Text className="text-[13px] text-muted">↗</Text>
+                </Pressable>
+              ))}
             </View>
             <Pressable
               accessibilityRole="button"
@@ -84,6 +119,37 @@ export default function InfoScreen() {
               <Text className="text-[15px] text-foreground">{frames.length}</Text>
             </View>
           </View>
+        </View>
+      </View>
+
+      {/* Contacto: the address is shown, and the same row opens Mail with the archive's
+          subject already in it, so writing takes one tap rather than a copy and a paste. */}
+      <View className="gap-3">
+        <Text className="text-[13px] text-muted">Contacto</Text>
+
+        <View className="overflow-hidden rounded-2xl border border-border bg-surface">
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={`Escribir a ${archive.contactEmail}`}
+            onPress={write}
+            className="flex-row items-center justify-between gap-3 px-4 py-4">
+            <View className="flex-1 gap-1">
+              <Text className="text-[13px] text-muted">Escríbeme</Text>
+              <Text className="font-ui text-[15px] text-foreground">{archive.contactEmail}</Text>
+            </View>
+            <Text className="font-mono text-[10px] tracking-[0.14em] text-muted">ESCRIBIR</Text>
+          </Pressable>
+          <View className="h-px bg-border" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Copiar correo"
+            onPress={copyEmail}
+            className="flex-row items-center justify-between gap-3 px-4 py-3.5">
+            <Text className="text-[14px] text-foreground">
+              {emailCopied ? 'Correo copiado' : 'Copiar correo'}
+            </Text>
+            <Text className="text-[13px] text-muted">{emailCopied ? '✓' : '⧉'}</Text>
+          </Pressable>
         </View>
       </View>
 
