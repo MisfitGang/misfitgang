@@ -5,3 +5,4 @@
 - [Viewer gestures](viewer-gestures.md): one pan reads both axes; no screen-wide tap gesture in the viewer.
 - [Shared archive](shared-archive.md): photos live in a password-gated backend archive read by app and website.
 - [Boot splash](boot-splash.md): the launch screen is the icon artwork on #040404; where the art lives and the SplashScreen import trap.
+- [Info portrait](info-portrait.md): Info opens with Pairo's portrait, which already carries his statement.
