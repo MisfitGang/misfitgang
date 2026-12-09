@@ -2,15 +2,18 @@ import '@/global.css';
 
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import SplashScreen from 'expo-splash-screen';
 import { HeroUINativeProvider } from 'heroui-native';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Newly } from '@newly/sdk-react-native';
 
 import { ThemeSwitchHost } from '@/components/theme-switch-host';
+import { BootCover } from '@/features/boot/components/boot-cover';
 import { hideExpoDeveloperUi } from '@/lib/dev-menu';
 import generatedAnalytics from '@/lib/newly-analytics.json';
 
@@ -89,7 +92,15 @@ const archiveTheme = {
 
 export default function RootLayout() {
   const [loaded] = useFonts(fonts);
+  const [booted, setBooted] = useState(false);
   const colorScheme = useColorScheme();
+
+  // The native splash holds the app's mark until the fonts are in and the cover below is
+  // mounted, so the handover is the same picture in the same place — no white flash, no
+  // jump from one logo to another.
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync();
+  }, [loaded]);
 
   if (!loaded) return null;
 
@@ -118,6 +129,9 @@ export default function RootLayout() {
                   }}
                 />
               </Stack>
+              {/* Cold start only: the cover lives above the router and is unmounted for
+                  good once it has faded, so navigation never sees it again. */}
+              {booted ? null : <BootCover onDone={() => setBooted(true)} />}
             </ThemeSwitchHost>
           </ThemeProvider>
         </HeroUINativeProvider>
