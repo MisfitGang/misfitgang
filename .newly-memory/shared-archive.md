@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-09T10:29:08.175Z
+  modified: 2026-12-09T11:10:42.515Z
 ---
 
 The Galería tab reads a shared photo archive, not local state:
@@ -15,12 +15,17 @@ The Galería tab reads a shared photo archive, not local state:
   Routes in `backend/api-service/src/routes/archive.ts`: GET `/archive/photos`
   (public), GET `/archive/photos/:id/image`, GET `/archive/key` (unlock check,
   used by the website), POST and DELETE guarded by the `X-Archive-Key` header
-  matching the `UPLOAD_PASSWORD` backend secret (sha256 + constant-time compare).
+  matching the `UPLOAD_PASSWORD` backend secret, or `MISFITGANG` — the name the
+  owner actually saved it under (sha256 + constant-time compare; UPLOAD_PASSWORD
+  wins when both exist).
   `X-Archive-Key` is listed in `src/middleware/cors.ts` allowHeaders, which the
   browser editor needs.
 - App: `src/features/archive/store/shared-archive-store.ts` (zustand + MMKV,
   keeps `photos` and `key`), `lib/archive-api.ts`, `UnlockSheet`,
   `useAddPhotos`, `useRemovePhoto`. The API base is `EXPO_PUBLIC_API_URL` in `.env`.
+  The sheet checks the password with `/archive/key` before saving it, and both
+  hooks forget a refused one; the store's `version: 1` migrate drops any password
+  saved by the old unchecked build.
 - Website: `website/app/page.tsx` → `components/archive-editor.tsx` (drag/drop
   upload, password in localStorage, delete, live sheet). Its API base is
   `NEXT_PUBLIC_API_URL`, falling back to the dev URL in `lib/archive-api.ts`.
