@@ -30,7 +30,10 @@ export function useRemovePhoto() {
       return true;
     } catch (error) {
       Presets.System.notificationWarning();
-      setState(isWrongKey(error) ? 'locked' : 'failed');
+      const refused = isWrongKey(error);
+      // Same as adding: a refused password is forgotten so it can be asked for again.
+      if (refused) useSharedArchiveStore.getState().setKey(null);
+      setState(refused ? 'locked' : 'failed');
       return false;
     }
   };

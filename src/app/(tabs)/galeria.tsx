@@ -120,6 +120,8 @@ export default function GalleryScreen() {
           // "Añadir fotos", not "guardar la contraseña". It waits for the sheet's own
           // closing animation: iOS refuses to present the photo picker on top of a modal
           // that is still dismissing, and the picker then never appears at all.
+          // Nothing to do when the sheet was cancelled or the password was refused — the
+          // picker must never open on a password the server has not accepted.
           if (useSharedArchiveStore.getState().key) setTimeout(add, 400);
         }}
       />

@@ -50,6 +50,16 @@ export const useSharedArchiveStore = create<SharedArchiveState>()(
     }),
     {
       name: 'archive-shared',
+      // v1: passwords were once saved without being checked, so a phone from that build
+      // can hold one the server never accepted. A new version drops the old state and
+      // asks again, instead of leaving the archive locked behind an unusable password.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as Partial<SharedArchiveState>;
+        // Photos are safe to keep; only the unchecked password is.
+        if (version < 1) return { photos: state.photos ?? [], key: null } as SharedArchiveState;
+        return state as SharedArchiveState;
+      },
       storage: createJSONStorage(() => zustandStorage),
       // `loading` is per-session, not something to restore from the last run.
       partialize: (state) => ({ photos: state.photos, key: state.key }),

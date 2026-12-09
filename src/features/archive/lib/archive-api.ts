@@ -75,6 +75,17 @@ export async function deleteSharedPhoto(id: string, key: string): Promise<void> 
   if (!response.ok) throw await readError(response);
 }
 
+/**
+ * Asks the server whether this really is the archive password, before the phone keeps
+ * it. Without this a mistyped password would be stored and the next tap would go
+ * straight to the library, where every upload then fails with no chance to correct it.
+ */
+export async function checkArchiveKey(key: string): Promise<boolean> {
+  if (!BASE_URL) return false;
+  const response = await fetch(url('/archive/key'), { headers: { 'X-Archive-Key': key } });
+  return response.ok;
+}
+
 /** True when the server refused the password rather than failing for another reason. */
 export const isWrongKey = (error: unknown): boolean =>
   error instanceof ArchiveApiError && error.status === 401;

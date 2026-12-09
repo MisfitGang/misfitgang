@@ -68,7 +68,11 @@ export function useAddPhotos() {
       setState('idle');
     } catch (error) {
       Presets.System.notificationWarning();
-      setState(isWrongKey(error) ? 'locked' : 'failed');
+      const refused = isWrongKey(error);
+      // A password the server no longer accepts is forgotten, so the next tap asks for
+      // it again instead of failing every time from behind a password nobody can change.
+      if (refused) useSharedArchiveStore.getState().setKey(null);
+      setState(refused ? 'locked' : 'failed');
     } finally {
       // Every way out releases the guard: a picker that never opens, a refused upload,
       // or a finished one. Otherwise the button stays on "Añadiendo…" for good.
