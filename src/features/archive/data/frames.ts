@@ -21,6 +21,11 @@ export type Frame = {
 // of it in ink. It is the only frame that is not a photograph of a person.
 export const archiveCover = require('../../../../assets/archive/cover-bg.jpg') as ImageSourcePropType;
 
+// Pairo at the desk, in his own words: the portrait that opens the Info tab. It carries
+// the statement on the picture itself, so the tab does not repeat it in type.
+export const archivePortrait = require('../../../../assets/archive/pairo.jpg') as ImageSourcePropType;
+export const archivePortraitAspect = 1170 / 1062;
+
 export const frames: Frame[] = [
   {
     id: 'reja',

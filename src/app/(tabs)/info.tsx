@@ -6,11 +6,17 @@ import { Linking, ScrollView, Share, Text, View } from 'react-native';
 import { Presets } from 'react-native-pulsar';
 
 import { Pressable } from '@/components/pressable';
-import { archive } from '@/features/archive/data/frames';
+import { Image } from '@/components/image';
+import {
+  archive,
+  archivePortrait,
+  archivePortraitAspect,
+} from '@/features/archive/data/frames';
 import { useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { Grain } from '@/features/archive/components/grain';
 import { Mark } from '@/features/archive/components/mark';
 import { useArchiveStore } from '@/features/archive/store/archive-store';
+import { imageFade } from '@/lib/motion';
 
 /**
  * Info — the statement, framed. It is deliberately a card rather than a list: this is
@@ -69,15 +75,25 @@ export default function InfoScreen() {
         </Text>
       </View>
 
+      {/* Pairo's own portrait, in his own words. The statement is set into the picture
+          itself, so it is shown rather than retyped underneath — the photograph is the
+          page, the way the cover is on Archivo. */}
+      <View
+        className="overflow-hidden rounded-3xl border border-border bg-surface"
+        style={{ aspectRatio: archivePortraitAspect }}>
+        <Image
+          source={archivePortrait}
+          contentFit="cover"
+          transition={imageFade}
+          style={{ width: '100%', height: '100%' }}
+          accessibilityLabel="Pairo, fotógrafo y artista, con su declaración sobre Misfit Gang"
+        />
+        <Grain opacity={0.2} />
+      </View>
+
       <View className="overflow-hidden rounded-3xl border border-border bg-surface">
         <Grain opacity={0.4} />
         <View className="gap-8 p-7">
-          <Mark className="text-center" />
-
-          <Text className="text-center text-[17px] leading-relaxed text-foreground">
-            {archive.statement}
-          </Text>
-
           <Mark className="text-center" />
 
           <View className="gap-5 border-t border-border pt-6">
