@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-09T11:10:42.515Z
+  modified: 2026-12-09T11:23:20.656Z
 ---
 
 The Galería tab reads a shared photo archive, not local state:
@@ -29,6 +29,10 @@ The Galería tab reads a shared photo archive, not local state:
 - Website: `website/app/page.tsx` → `components/archive-editor.tsx` (drag/drop
   upload, password in localStorage, delete, live sheet). Its API base is
   `NEXT_PUBLIC_API_URL`, falling back to the dev URL in `lib/archive-api.ts`.
+
+Owner's public surfaces, used on the Info tab (`archive` in
+`src/features/archive/data/frames.ts`): 500px `pairomisfitg`, Viewbug
+`ImMisfitGangMx`, contact `MisfitGangRs@proton.me` (he uses .me, not .com).
 
 **Why:** the owner wanted to upload photos from the phone and from a computer
 and have them appear on every phone, with only them allowed to write.

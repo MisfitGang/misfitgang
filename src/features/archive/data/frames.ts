@@ -106,6 +106,11 @@ export const archive = {
   // mail is the one address he answers at, so the app opens it rather than printing it.
   socials: [
     { label: '500px', handle: 'pairomisfitg', url: 'https://500px.com/p/pairomisfitg' },
+    {
+      label: 'Viewbug',
+      handle: 'ImMisfitGangMx',
+      url: 'https://www.viewbug.com/member/ImMisfitGangMx',
+    },
   ],
   contactEmail: 'MisfitGangRs@proton.me',
   archiveLabel: 'Misfit Gang',
