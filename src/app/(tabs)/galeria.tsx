@@ -117,8 +117,10 @@ export default function GalleryScreen() {
         onClose={() => {
           setUnlocking(false);
           // A password just saved is worth acting on straight away: the person tapped
-          // "Añadir fotos", not "guardar la contraseña".
-          if (useSharedArchiveStore.getState().key) add();
+          // "Añadir fotos", not "guardar la contraseña". It waits for the sheet's own
+          // closing animation: iOS refuses to present the photo picker on top of a modal
+          // that is still dismissing, and the picker then never appears at all.
+          if (useSharedArchiveStore.getState().key) setTimeout(add, 400);
         }}
       />
     </View>
