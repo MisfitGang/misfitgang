@@ -19,6 +19,7 @@ import { Grain } from '@/features/archive/components/grain';
 import { isUploadedFrame, sharedPhotoIdOf, useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { useRemovePhoto } from '@/features/archive/hooks/use-remove-photo';
+import { useShareFrame } from '@/features/archive/hooks/use-share-frame';
 import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
 import { confirmDelete } from '@/lib/confirm';
 import { imageFade, springs, timing } from '@/lib/motion';
@@ -43,6 +44,7 @@ export function FrameViewer({ index: initial }: { index: number }) {
   // list change); fall back to the last frame rather than reading undefined.
   const frame = frames[index] ?? frames[frames.length - 1];
   const { state: downloadState, download } = useDownloadFrame(frame);
+  const { state: shareState, share: sharePhoto } = useShareFrame(frame);
 
   const { destination, progress, backdrop, chrome, lifted, origin } = useLiftTransition(
     frame.aspect,
@@ -183,26 +185,52 @@ export function FrameViewer({ index: initial }: { index: number }) {
               <Text className="text-[12px] text-muted">Pairo · Archivo fotográfico</Text>
             </View>
 
-            {/* Downloading is the archive's one real action, so it is the only filled
-                control in the viewer. The glyphs are text, not SF Symbols: SymbolView
-                draws nothing on Android and the button would read as a bare label. */}
-            <Pressable
-              onPress={download}
-              isDisabled={downloadState === 'saving' || downloadState === 'saved'}
-              accessibilityRole="button"
-              accessibilityLabel={
-                downloadState === 'saved' ? 'Fotografía descargada' : 'Descargar foto'
-              }
-              accessibilityState={{ disabled: downloadState === 'saving' || downloadState === 'saved' }}
-              className={
-                downloadState === 'saved'
-                  ? 'flex-row items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 opacity-90'
-                  : 'flex-row items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5'
-              }>
-              <Text className="text-[15px] font-ui text-accent-foreground">
-                {downloadLabel(downloadState)}
+            {/* Downloading and sharing are the archive's two real actions, and they sit
+                side by side: keep the picture, or send the picture. The glyphs are text,
+                not SF Symbols: SymbolView draws nothing on Android and the button would
+                read as a bare label. */}
+            <View className="flex-row gap-3">
+              <Pressable
+                onPress={download}
+                isDisabled={downloadState === 'saving' || downloadState === 'saved'}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  downloadState === 'saved' ? 'Fotografía descargada' : 'Descargar foto'
+                }
+                accessibilityState={{ disabled: downloadState === 'saving' || downloadState === 'saved' }}
+                className={
+                  downloadState === 'saved'
+                    ? 'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 opacity-90'
+                    : 'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5'
+                }>
+                <Text className="text-[15px] font-ui text-accent-foreground">
+                  {downloadLabel(downloadState)}
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={sharePhoto}
+                isDisabled={shareState === 'sharing'}
+                accessibilityRole="button"
+                accessibilityLabel="Compartir foto"
+                accessibilityState={{ disabled: shareState === 'sharing' }}
+                className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-4 py-3.5">
+                <Text className="text-[15px] font-ui text-foreground">
+                  {shareState === 'sharing' ? 'Preparando…' : 'Compartir foto'}
+                </Text>
+              </Pressable>
+            </View>
+
+            {shareState === 'unsupported' ? (
+              <Text className="text-center text-[12px] text-muted">
+                Este teléfono no puede compartir archivos.
               </Text>
-            </Pressable>
+            ) : null}
+            {shareState === 'failed' ? (
+              <Text className="text-center text-[12px] text-muted">
+                No se pudo compartir. Inténtalo otra vez.
+              </Text>
+            ) : null}
 
             {downloadState === 'denied' ? (
               <Text className="text-center text-[12px] text-muted">

@@ -1,41 +1,14 @@
-import { Asset } from 'expo-asset';
-import { File, Paths } from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 import { useState } from 'react';
 import { Presets } from 'react-native-pulsar';
 
 import type { Frame } from '@/features/archive/data/frames';
+import { copyFrameToCache } from '@/features/archive/lib/frame-file';
 
 /** Where a download lands: the photo library on iOS, a Pictures folder on Android. */
 const ALBUM = 'Misfit Gang';
 
 export type DownloadState = 'idle' | 'saving' | 'saved' | 'denied' | 'failed';
-
-/**
- * Copy the bundled photograph out of the app under its own name, so the phone's gallery
- * shows "misfit-gang-09-retrato.jpg" rather than a cache hash. The bundle is read-only,
- * hence the copy into the cache directory before the media library takes it.
- */
-async function copyToCache(frame: Frame): Promise<File> {
-  const module = frame.source;
-
-  // A published photograph is bundled (a module id) and has to be pulled down onto the
-  // disk first; one the person added is already a file in the app's documents folder.
-  let source: File;
-  if (typeof module === 'number') {
-    const bundled = await Asset.fromModule(module).downloadAsync();
-    if (!bundled.localUri) throw new Error('No se pudo leer la foto.');
-    source = new File(bundled.localUri);
-  } else {
-    const uri = Array.isArray(module) ? module[0]?.uri : module.uri;
-    if (!uri) throw new Error('No se pudo leer la foto.');
-    source = new File(uri);
-  }
-
-  const target = new File(Paths.cache, `misfit-gang-${frame.number}-${frame.id}.jpg`);
-  await source.copy(target, { overwrite: true });
-  return target;
-}
 
 /**
  * The archive's one real action: keep the photograph on the phone. It asks for add-only
@@ -58,7 +31,7 @@ export function useDownloadFrame(frame: Frame) {
         return;
       }
 
-      const file = await copyToCache(frame);
+      const file = await copyFrameToCache(frame);
       const asset = await MediaLibrary.Asset.create(file.uri);
 
       // Filing the photograph under the archive's album is a nicety: the picture is
