@@ -13,8 +13,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 const art = require('../../../../assets/boot/splash-art.jpg');
 
 const INK = '#040404';
-const HOLD = 900;
-const FADE = 420;
+// The cover has to outlast the handover, not just decorate it: the dev shell's launch
+// window can sit for a second or two before the JS bundle mounts, so the cover arrives
+// late. It holds long enough to be *seen* as the launch screen rather than as a flash
+// caught mid-fade, then dissolves.
+const HOLD = 1500;
+const FADE = 480;
 
 type BootCoverProps = {
   onDone: () => void;
