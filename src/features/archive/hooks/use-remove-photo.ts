@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import { Presets } from 'react-native-pulsar';
+
+import { deleteSharedPhoto, isWrongKey } from '@/features/archive/lib/archive-api';
+import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
+
+export type RemoveState = 'idle' | 'removing' | 'locked' | 'failed';
+
+/**
+ * Taking a photograph back out of the shared archive. The server only accepts this from
+ * whoever holds the archive password, so a phone without it can look but not delete.
+ */
+export function useRemovePhoto() {
+  const key = useSharedArchiveStore((s) => s.key);
+  const refresh = useSharedArchiveStore((s) => s.refresh);
+  const [state, setState] = useState<RemoveState>('idle');
+
+  const remove = async (id: string): Promise<boolean> => {
+    if (state === 'removing') return false;
+    if (!key) {
+      setState('locked');
+      return false;
+    }
+    setState('removing');
+    try {
+      await deleteSharedPhoto(id, key);
+      await refresh();
+      Presets.System.notificationSuccess();
+      setState('idle');
+      return true;
+    } catch (error) {
+      Presets.System.notificationWarning();
+      setState(isWrongKey(error) ? 'locked' : 'failed');
+      return false;
+    }
+  };
+
+  return { state, remove };
+}

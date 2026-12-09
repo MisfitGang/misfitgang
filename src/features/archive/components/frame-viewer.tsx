@@ -16,10 +16,10 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import { Grain } from '@/features/archive/components/grain';
-import { isUploadedFrame, uploadIdOf, useArchiveFrames } from '@/features/archive/lib/archive-frames';
+import { isUploadedFrame, sharedPhotoIdOf, useArchiveFrames } from '@/features/archive/lib/archive-frames';
 import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
+import { useRemovePhoto } from '@/features/archive/hooks/use-remove-photo';
 import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
-import { useUploadsStore } from '@/features/archive/store/uploads-store';
 import { confirmDelete } from '@/lib/confirm';
 import { imageFade, springs, timing } from '@/lib/motion';
 
@@ -37,7 +37,7 @@ function downloadLabel(state: DownloadState): string {
 
 export function FrameViewer({ index: initial }: { index: number }) {
   const frames = useArchiveFrames();
-  const removePhoto = useUploadsStore((s) => s.removePhoto);
+  const { remove: removePhoto } = useRemovePhoto();
   const [index, setIndex] = useState(initial);
   // A photo can be removed from under the viewer (by its own QUITAR, or by an upload
   // list change); fall back to the last frame rather than reading undefined.
@@ -226,9 +226,9 @@ export function FrameViewer({ index: initial }: { index: number }) {
                     title: '¿Quitar esta foto?',
                     message: 'Se borra del archivo y de la app. La copia que tengas en Fotos no se toca.',
                     confirmLabel: 'Quitar',
-                    onConfirm: () => {
-                      removePhoto(uploadIdOf(frame));
-                      router.back();
+                    onConfirm: async () => {
+                      const removed = await removePhoto(sharedPhotoIdOf(frame));
+                      if (removed) router.back();
                     },
                   })
                 }

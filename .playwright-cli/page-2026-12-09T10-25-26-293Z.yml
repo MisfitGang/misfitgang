@@ -1,0 +1,30 @@
+- main [ref=e2]:
+  - generic [ref=e3]:
+    - img [ref=e5]
+    - generic [ref=e8]:
+      - paragraph [ref=e9]: Archivo fotográfico
+      - heading "Misfit Gang" [level=1] [ref=e10]:
+        - text: Misfit
+        - text: Gang
+      - paragraph [ref=e11]: Las fotos que subas aquí aparecen en la app de todo el mundo. Nadie más puede añadir ni quitar.
+  - generic [ref=e12]:
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - paragraph [ref=e16]: El editor
+        - heading "Solo tú puedes tocar aquí" [level=2] [ref=e17]
+        - paragraph [ref=e18]: Escribe la contraseña del archivo. Se queda guardada en este navegador hasta que pulses «Bloquear».
+      - generic [ref=e19]:
+        - textbox "Contraseña del archivo" [ref=e20]
+        - button "Desbloquear" [disabled] [ref=e21]
+    - generic [ref=e23]:
+      - generic [ref=e24]: ＋
+      - paragraph [ref=e25]: Desbloquea para subir fotos
+      - paragraph [ref=e26]: JPG, PNG o WebP, hasta 12 MB cada una. Suben al archivo compartido y aparecen en la app de todas las personas que la tienen.
+      - button "Elegir fotos" [disabled] [ref=e27]
+    - generic [ref=e28]:
+      - heading "En el archivo" [level=2] [ref=e29]
+      - button "Actualizar" [ref=e30] [cursor=pointer]
+    - paragraph [ref=e31]: Cargando…
+  - generic [ref=e39]:
+    - generic [ref=e40]: Misfit Gang · Pairo
+    - generic [ref=e41]: \ ∵ /

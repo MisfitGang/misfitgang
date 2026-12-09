@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Misfit Gang is a darkroom: the same achromatic set the app uses, so the editor
+       and the phone read as one object. Colour only ever lives inside a photograph. */
+    --background: 0 0% 3.5%;
+    --foreground: 0 0% 96.5%;
+    --card: 240 2% 10.5%;
+    --card-foreground: 0 0% 96.5%;
+    --primary: 0 0% 96.5%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 240 2% 14%;
+    --secondary-foreground: 0 0% 96.5%;
+    --muted: 240 2% 14%;
+    --muted-foreground: 240 2% 61%;
+    --accent: 0 0% 96.5%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
+    --ring: 0 0% 96.5%;
+    --radius: 1rem;
+    --brand: 0;
+  }
+
+  * {
+    border-color: hsl(var(--border) / 0.1);
+  }
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
+  }
+  ::selection {
+    background: hsl(0 0% 96.5%);
+    color: hsl(0 0% 9%);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display, ui-serif, Georgia, serif);
+  }
+  .font-body {
+    font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+  }
+  .font-mono {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  }
+  /* The contact sheet's hairline grid — the table the prints sit on. */
+  .bg-sheet {
+    background-image:
+      linear-gradient(to right, hsl(0 0% 100% / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(0 0% 100% / 0.035) 1px, transparent 1px);
+    background-size: 96px 96px;
+  }
+  .hr-fade {
+    height: 1px;
+    background: linear-gradient(to right, transparent, hsl(0 0% 100% / 0.16), transparent);
+  }
+  .animate-rise {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  .animate-print {
+    animation: print 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes print {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-print {
+    animation: none;
+  }
+}

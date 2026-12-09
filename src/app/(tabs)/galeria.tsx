@@ -1,27 +1,60 @@
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { RefreshControl, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Presets } from 'react-native-pulsar';
 
 import { Pressable } from '@/components/pressable';
 import { FrameCard } from '@/features/archive/components/frame-card';
+import { UnlockSheet } from '@/features/archive/components/unlock-sheet';
 import { useAddPhotos } from '@/features/archive/hooks/use-add-photos';
 import { useArchiveFrames } from '@/features/archive/lib/archive-frames';
+import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
 import { enterStaggered } from '@/lib/motion';
 
 /**
  * Galería — the archive at full width, one frame per row. The portraits keep their own
  * proportions here (no square crops) and the mono number annotates each one. It is also
- * where the archive grows: "Añadir fotos" opens the phone's own library, and whatever is
- * chosen joins the end of the roll.
+ * where the archive grows: "Añadir fotos" opens the phone's own library and sends what
+ * was chosen to the shared archive, so it lands on every phone that has the app.
  */
 export default function GalleryScreen() {
   const frames = useArchiveFrames();
   const { state, add } = useAddPhotos();
+  const key = useSharedArchiveStore((s) => s.key);
+  const refresh = useSharedArchiveStore((s) => s.refresh);
+  const offline = useSharedArchiveStore((s) => s.offline);
+  const [unlocking, setUnlocking] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Every visit to the gallery pulls the shared shelf, so a photo added from another
+  // phone (or the web) is there without anyone restarting the app.
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const onAdd = () => {
+    Presets.System.selection();
+    if (key) add();
+    else setUnlocking(true);
+  };
+
+  const pullToRefresh = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  };
 
   return (
     <View className="flex-1 bg-background">
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={pullToRefresh}
+            tintColor="#9A9A9E"
+          />
+        }
         contentContainerClassName="px-5 pt-safe-offset-2 pb-safe-offset-22 gap-6">
         <View className="flex-row items-end justify-between gap-3 pt-2">
           <View className="flex-1 gap-1.5">
@@ -37,10 +70,7 @@ export default function GalleryScreen() {
             accessibilityRole="button"
             accessibilityLabel="Añadir fotos"
             isDisabled={state === 'adding'}
-            onPress={() => {
-              Presets.System.selection();
-              add();
-            }}
+            onPress={onAdd}
             className="rounded-full border border-border bg-surface px-4 py-2.5">
             <Text className="font-ui text-[14px] text-foreground">
               {state === 'adding' ? 'Añadiendo…' : '＋ Añadir fotos'}
@@ -58,6 +88,16 @@ export default function GalleryScreen() {
             No se pudieron añadir. Inténtalo otra vez.
           </Text>
         ) : null}
+        {state === 'locked' ? (
+          <Text className="-mt-3 text-[12px] text-muted">
+            Esa contraseña no es la del archivo. Inténtalo otra vez.
+          </Text>
+        ) : null}
+        {offline ? (
+          <Text className="-mt-3 text-[12px] text-muted">
+            Sin conexión: se ven las últimas fotos guardadas. Desliza para reintentar.
+          </Text>
+        ) : null}
 
         <View className="gap-8">
           {frames.map((frame, index) => (
@@ -71,6 +111,16 @@ export default function GalleryScreen() {
           {'\\ ∵ /'}
         </Text>
       </Animated.ScrollView>
+
+      <UnlockSheet
+        visible={unlocking}
+        onClose={() => {
+          setUnlocking(false);
+          // A password just saved is worth acting on straight away: the person tapped
+          // "Añadir fotos", not "guardar la contraseña".
+          if (useSharedArchiveStore.getState().key) add();
+        }}
+      />
     </View>
   );
 }
