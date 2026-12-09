@@ -16,6 +16,8 @@ export interface Bindings {
   R2_PUBLIC: R2Bucket
   /** The archive's write password, set by the owner as a backend secret. Absent = no uploads. */
   UPLOAD_PASSWORD?: string
+  /** The same password saved under the project's name, which is what the owner used. */
+  MISFITGANG?: string
   // Uptrace OTLP exporter — see infra/uptrace/ and the per-tenant observability
   // spec. UPTRACE_OTLP_URL is a [vars] entry (per-env constant); UPTRACE_DSN
   // is a Worker Secret PUT'd by deploy.sh after wrangler deploy.

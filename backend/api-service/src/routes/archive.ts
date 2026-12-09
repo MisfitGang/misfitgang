@@ -44,7 +44,9 @@ function sameHash(a: string, b: string): boolean {
  * route then answers 401 and says nothing about which of the two it was.
  */
 async function ownerKeyOf(c: { env: HonoEnv['Bindings']; req: { header: (n: string) => string | undefined } }): Promise<string | null> {
-  const configured = c.env.UPLOAD_PASSWORD
+  // MISFITGANG is the name the owner used in Settings > Backend secrets; UPLOAD_PASSWORD is
+  // the one this code documents. Either unlocks the archive, so saving it either way works.
+  const configured = c.env.UPLOAD_PASSWORD ?? c.env.MISFITGANG
   if (!configured) return null
   const supplied = c.req.header('X-Archive-Key')
   if (!supplied) return null
