@@ -3,7 +3,7 @@ import '@/global.css';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
-import SplashScreen from 'expo-splash-screen';
+import * as SplashScreen from 'expo-splash-screen';
 import { HeroUINativeProvider } from 'heroui-native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -54,6 +54,10 @@ const newlyApiUrl = typeof analytics.apiUrl === 'string' ? analytics.apiUrl : ''
 const newlyAnalyticsSampling = typeof analytics.sampling === 'number' ? analytics.sampling : undefined;
 
 hideExpoDeveloperUi();
+
+// Hold the native launch screen (the archive's mark on ink) until the fonts are ready and
+// the boot cover is mounted underneath it, so the two are never seen as separate pictures.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 if (analytics.enabled !== false && newlyIngestKey && newlyApiUrl) {
   Newly.init({
