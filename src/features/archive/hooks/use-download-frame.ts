@@ -68,8 +68,10 @@ export function useDownloadFrame(frame: Frame) {
       }
 
       Presets.System.notificationSuccess();
+      // The confirmation stays for as long as this photograph is open. It used to clear
+      // itself after a couple of seconds, which read as "the button did nothing" to
+      // anyone who looked a moment later; the state resets when they swipe to another.
       setState('saved');
-      setTimeout(() => setState('idle'), 2400);
     } catch {
       Presets.System.notificationWarning();
       setState('failed');
