@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-12T07:43:17.787Z
+  modified: 2026-12-12T08:11:55.367Z
 ---
 
 Galería's shelves are now a stored list, not three fixed values.
@@ -38,6 +38,14 @@ Galería's shelves are now a stored list, not three fixed values.
 detail view, all at once.
 **How to apply:** add new shelf features against these two stores; never re-introduce a
 `GALLERY_CATEGORIES`-style constant. The labels still come from code in Spanish.
+
+**Upload gate:** the archive password guards uploads on EVERY shelf, not only Portrait.
+`galeria.tsx` funnels "＋ Añadir fotos" and "＋ Subir archivo" through `protectedRun`,
+which opens `UnlockSheet` and remembers the tapped action in an `afterUnlock` ref; the
+sheet's `onClose` runs it after 400 ms only when a key now exists (iOS refuses to present
+a picker over a dismissing modal). The key is stored once in MMKV, so it is typed once
+per device. Honest limit: Portrait is verified server-side; the local shelves' uploads are
+guarded by the device-side password only.
 
 **Chip trap:** the selected chip must not invert to a light plate with dark ink — the label
 vanished white-on-white after first paint. All chips keep the near-white label; the open

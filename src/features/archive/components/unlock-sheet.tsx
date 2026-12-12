@@ -126,10 +126,6 @@ export function UnlockSheet({ visible, onClose }: UnlockSheetProps) {
                 </Text>
               </Pressable>
             </View>
-
-            <Text className="text-center font-mono text-[10px] tracking-[0.14em] text-muted">
-              SE PIDE UNA SOLA VEZ
-            </Text>
           </View>
         </View>
       </KeyboardAvoidingView>
