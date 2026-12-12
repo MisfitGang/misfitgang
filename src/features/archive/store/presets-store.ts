@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { removeLocalFile } from '@/features/archive/lib/remove-local-file';
 import type { PresetFile } from '@/features/archive/types/preset-file';
 import { zustandStorage } from '@/lib/storage';
 
@@ -21,7 +22,12 @@ export const usePresetsStore = create<PresetsState>()(
     (set) => ({
       files: [],
       add: (files) => set((state) => ({ files: [...state.files, ...files] })),
-      remove: (id) => set((state) => ({ files: state.files.filter((file) => file.id !== id) })),
+      remove: (id) =>
+        set((state) => {
+          // Same as a product picture: the copy in the app's documents folder goes too.
+          removeLocalFile(state.files.find((file) => file.id === id)?.uri);
+          return { files: state.files.filter((file) => file.id !== id) };
+        }),
     }),
     {
       name: 'archive-presets',

@@ -17,7 +17,6 @@ import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import { Grain } from '@/features/archive/components/grain';
 import type { Frame } from '@/features/archive/data/frames';
-import type { GalleryCategory } from '@/features/archive/types/gallery-category';
 import {
   isAddedProductFrame,
   isPresetFrame,

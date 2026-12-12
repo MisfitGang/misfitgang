@@ -67,6 +67,9 @@ export function useAddPhotos() {
       Presets.System.notificationSuccess();
       setState('idle');
     } catch (error) {
+      // A batch that stopped halfway still put its first pictures on the archive: the
+      // shelf is refreshed so they are there, instead of appearing only on the next visit.
+      await refresh().catch(() => {});
       Presets.System.notificationWarning();
       const refused = isWrongKey(error);
       // A password the server no longer accepts is forgotten, so the next tap asks for

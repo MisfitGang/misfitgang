@@ -47,7 +47,6 @@ export default function GalleryScreen() {
   const { state, add } = useAddPhotos();
   const { state: productState, pick } = useAddProductPhotos(category);
   const { state: presetState, upload, pickPhotos } = useUploadPreset();
-  const key = useSharedArchiveStore((s) => s.key);
   const refresh = useSharedArchiveStore((s) => s.refresh);
   const offline = useSharedArchiveStore((s) => s.offline);
   const [unlocking, setUnlocking] = useState(false);

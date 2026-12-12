@@ -109,17 +109,15 @@ export function PresetDetailSheet({
   onClose,
   onRemove,
 }: PresetDetailSheetProps) {
-  const [preview, setPreview] = useState<PresetPreview | null>(null);
+  // The reading is kept next to the id it belongs to, so opening a second preset never
+  // shows the first one's preview while the new file is being read.
+  const [loaded, setLoaded] = useState<{ id: string; preview: PresetPreview } | null>(null);
 
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
+    if (!file) return;
     let live = true;
-    setPreview(null);
     describePreset(file).then((result) => {
-      if (live) setPreview(result);
+      if (live) setLoaded({ id: file.id, preview: result });
     });
     return () => {
       live = false;
@@ -128,6 +126,7 @@ export function PresetDetailSheet({
 
   if (!file) return null;
 
+  const preview = loaded?.id === file.id ? loaded.preview : null;
   const size = sizeLabelOf(file.uri);
 
   return (

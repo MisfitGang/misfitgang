@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { removeLocalFile } from '@/features/archive/lib/remove-local-file';
 import { zustandStorage } from '@/lib/storage';
 
 /** A picture added from this phone to one of the local shelves (Product, or one of the
@@ -34,7 +35,12 @@ export const useProductStore = create<ProductState>()(
       photos: [],
       add: (photos) => set((state) => ({ photos: [...state.photos, ...photos] })),
       remove: (id) =>
-        set((state) => ({ photos: state.photos.filter((photo) => photo.id !== id) })),
+        set((state) => {
+          // The copy this phone made is deleted with the row, so removing a picture
+          // actually gives the space back instead of leaving the file behind.
+          removeLocalFile(state.photos.find((photo) => photo.id === id)?.uri);
+          return { photos: state.photos.filter((photo) => photo.id !== id) };
+        }),
     }),
     {
       name: 'archive-product-photos',
