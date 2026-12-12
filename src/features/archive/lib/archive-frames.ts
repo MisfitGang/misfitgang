@@ -5,6 +5,7 @@ import {
   productFrames,
   type Frame,
 } from '@/features/archive/data/frames';
+import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore, type ProductPhoto } from '@/features/archive/store/product-store';
 import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
@@ -17,9 +18,7 @@ import type { PresetFile } from '@/features/archive/types/preset-file';
  *
  * Uploaded frames keep the number the server gave them and stay in that order, so a
  * photo's number never changes when a new one lands — only the roll gets longer at the
- * bottom, the way film fills up. Every screen that shows or counts photographs reads
- * this, not `frames.ts`, so one upload appears everywhere at once: the strip on Archivo,
- * the Galería list and the viewer's swipe path.
+ * bottom, the way film fills up.
  */
 export function useArchiveFrames(): Frame[] {
   const photos = useSharedArchiveStore((s) => s.photos);
@@ -60,8 +59,6 @@ const presetAsFrame = (file: PresetFile, index: number): Frame => ({
   caption: file.mime,
 });
 
-const isImagePreset = (file: PresetFile): boolean => file.mime.startsWith('image/');
-
 const addedProductFrame = (photo: ProductPhoto, index: number): Frame => ({
   id: `product-${photo.id}`,
   number: String(productFrames.length + index + 1).padStart(2, '0'),
@@ -69,21 +66,65 @@ const addedProductFrame = (photo: ProductPhoto, index: number): Frame => ({
   source: { uri: photo.uri },
   aspect: photo.height > 0 ? photo.width / photo.height : 1,
   caption: 'Producto.',
+  shelf: photo.shelf ?? 'product',
 });
 
-/** The frames of one shelf — what Galería lists and what the viewer swipes through. */
-export function useCategoryFrames(category: GalleryCategory): Frame[] {
+const isImagePreset = (file: PresetFile): boolean => file.mime.startsWith('image/');
+
+/**
+ * The shelf a frame lives on unless it has been moved: a preset on Presets, a product
+ * shot on Product, everything else on Portrait. Keeping this a property of the id means a
+ * new upload or a new product shot lands in the right place without anything being stored.
+ * A frame that carries its own shelf — a photo added inside a category the owner made —
+ * says so and is believed.
+ */
+export const defaultShelfOf = (frame: Frame): string => {
+  if (frame.shelf) return frame.shelf;
+  if (frame.id.startsWith('preset-')) return 'presets';
+  if (frame.id.startsWith('product-')) return 'product';
+  return 'portrait';
+};
+
+/** Every frame the app can show, in one list, before shelves are applied. */
+export function useAllFrames(): Frame[] {
   const portrait = useArchiveFrames();
   const presets = usePresetsStore((s) => s.files);
   const productPhotos = useProductStore((s) => s.photos);
 
-  return useMemo(() => {
-    if (category === 'product')
-      return [...productFrames, ...productPhotos.map(addedProductFrame)];
-    if (category === 'presets')
-      return presets.filter(isImagePreset).map((file, index) => presetAsFrame(file, index));
-    return portrait;
-  }, [category, portrait, presets, productPhotos]);
+  return useMemo(
+    () => [
+      ...portrait,
+      ...productFrames,
+      ...productPhotos.map(addedProductFrame),
+      ...presets.filter(isImagePreset).map((file, index) => presetAsFrame(file, index)),
+    ],
+    [portrait, productPhotos, presets]
+  );
+}
+
+/** The shelf a frame is on now: the move, if it was moved, otherwise its default. */
+export function useShelfOf(): (frame: Frame) => string {
+  const moved = usePlacementStore((s) => s.shelves);
+  return (frame) => moved[frame.id] ?? defaultShelfOf(frame);
+}
+
+/** The frames of one shelf — what Galería lists and what the viewer swipes through. */
+export function useCategoryFrames(category: GalleryCategory): Frame[] {
+  const all = useAllFrames();
+  const moved = usePlacementStore((s) => s.shelves);
+
+  return useMemo(
+    () =>
+      all
+        .filter((frame) => (moved[frame.id] ?? defaultShelfOf(frame)) === category)
+        .map((frame, index) => ({
+          // Renumbered per shelf: a shelf is its own contact sheet, so its first print is
+          // 01 whatever number it carries elsewhere in the archive.
+          ...frame,
+          number: String(index + 1).padStart(2, '0'),
+        })),
+    [all, moved, category]
+  );
 }
 
 /** True when this frame came from the shared archive rather than the published one. */
@@ -92,15 +133,15 @@ export const isUploadedFrame = (frame: Frame): boolean => frame.id.startsWith('u
 /** True when this frame is a file the owner added to the Presets shelf. */
 export const isPresetFrame = (frame: Frame): boolean => frame.id.startsWith('preset-');
 
+/** True when this frame is a product picture added from this phone, not one of the two
+ *  that ship with the app. */
+export const isAddedProductFrame = (frame: Frame): boolean => frame.id.startsWith('product-');
+
 /** The shared photo behind a frame id, so a screen can act on it and not just paint it. */
 export const sharedPhotoIdOf = (frame: Frame): string => frame.id.replace(/^upload-/, '');
 
 /** The preset file behind a frame id. */
 export const presetIdOf = (frame: Frame): string => frame.id.replace(/^preset-/, '');
-
-/** True when this frame is a product picture added from this phone, not one of the two
- *  that ship with the app. */
-export const isAddedProductFrame = (frame: Frame): boolean => frame.id.startsWith('product-');
 
 /** The product photo behind a frame id. */
 export const productIdOf = (frame: Frame): string => frame.id.replace(/^product-/, '');

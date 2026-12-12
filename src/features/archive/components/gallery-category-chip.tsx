@@ -43,8 +43,8 @@ export function GalleryCategoryChip({
       }}
       className={
         selected
-          ? 'flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-border bg-surface-tertiary px-3 py-2'
-          : 'flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2'
+          ? 'flex-row items-center justify-center gap-1.5 rounded-full border border-border bg-surface-tertiary px-3.5 py-2'
+          : 'flex-row items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-2'
       }>
       {selected ? <Text className="font-mono text-[9px] text-accent">●</Text> : null}
       <Text className="font-mono text-[12px] tracking-[0.06em] text-foreground">{label}</Text>

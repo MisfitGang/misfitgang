@@ -15,13 +15,13 @@ const extensionOf = (asset: ImagePicker.ImagePickerAsset): string => {
 };
 
 /**
- * Adding a picture to the Product shelf, from the phone's own library.
+ * Adding a picture to a shelf from the phone's own library.
  *
- * Each picture is copied into the app's documents folder and recorded locally: Product is
- * the shelf for work still being chosen, so what is added here stays on this phone rather
- * than going to the shared portrait archive.
+ * Each picture is copied into the app's documents folder and recorded locally: Product —
+ * and any shelf the owner makes — is work still being chosen, so what is added here stays
+ * on this phone rather than going to the shared portrait archive.
  */
-export function useAddProductPhotos() {
+export function useAddProductPhotos(shelf: string = 'product') {
   const add = useProductStore((s) => s.add);
   const [state, setState] = useState<ProductAddState>('idle');
   const busy = useRef(false);
@@ -62,6 +62,7 @@ export function useAddProductPhotos() {
           name: bare && bare.length > 0 ? bare : 'Sin título',
           width: asset.width,
           height: asset.height,
+          shelf,
         });
       }
 

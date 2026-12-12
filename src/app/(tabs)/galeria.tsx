@@ -7,53 +7,53 @@ import { Card } from '@/components/card';
 import { Pressable } from '@/components/pressable';
 import { FrameCard } from '@/features/archive/components/frame-card';
 import { GalleryCategories } from '@/features/archive/components/gallery-categories';
+import { PresetDetailSheet } from '@/features/archive/components/preset-detail-sheet';
+import { ShelvesSheet } from '@/features/archive/components/shelves-sheet';
 import { UnlockSheet } from '@/features/archive/components/unlock-sheet';
 import { useAddPhotos } from '@/features/archive/hooks/use-add-photos';
 import { useAddProductPhotos } from '@/features/archive/hooks/use-add-product-photos';
 import { useUploadPreset } from '@/features/archive/hooks/use-upload-preset';
-import { useCategoryFrames } from '@/features/archive/lib/archive-frames';
-import { useGalleryStore } from '@/features/archive/store/gallery-store';
+import { useAllFrames, useCategoryFrames, useShelfOf } from '@/features/archive/lib/archive-frames';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
+import { useShelvesStore } from '@/features/archive/store/shelves-store';
 import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
-import type { GalleryCategory } from '@/features/archive/types/gallery-category';
 import type { PresetFile } from '@/features/archive/types/preset-file';
 import { confirmDelete } from '@/lib/confirm';
 import { enterStaggered } from '@/lib/motion';
 
-const SUBTITLE: Record<GalleryCategory, string> = {
-  portrait: 'Pairo · retratos',
-  product: 'Pairo · producto',
-  presets: 'Pairo · presets',
-};
-
 const isImage = (file: PresetFile): boolean => file.mime.startsWith('image/');
 
 /**
- * Galería — the archive at full width, one frame per row, on one of three shelves:
- * Portrait (every photograph on the shared archive), Product (the owner's product shots)
- * and Presets (files picked off the phone). The portraits keep their own proportions here
- * (no square crops) and the mono number annotates each one.
+ * Galería — the archive at full width, one frame per row, on the shelf chosen at the top.
  *
- * Every shelf can grow: "Añadir fotos" opens the phone's library on all three, and on
- * Presets there is also "Subir archivo", which opens the file picker so a .cube, .xmp or
- * a .dng can be added without it having to be in Photos.
+ * Portrait holds every photograph on the shared archive; Product holds the owner's product
+ * shots; Presets holds files picked off the phone. The owner can add shelves of their own
+ * ("Bodas", "Conciertos") from the row itself, and move any photo they added from one shelf
+ * to another from inside the viewer.
+ *
+ * Every shelf can grow: "Añadir fotos" opens the phone's library, and on Presets there is
+ * also "Subir archivo", which opens the file picker so a .cube or .xmp can be added without
+ * it having to be in Photos.
  */
 export default function GalleryScreen() {
-  const category = useGalleryStore((s) => s.category);
-  const setCategory = useGalleryStore((s) => s.setCategory);
+  const shelves = useShelvesStore((s) => s.shelves);
+  const category = useShelvesStore((s) => s.category);
+  const setCategory = useShelvesStore((s) => s.setCategory);
   const frames = useCategoryFrames(category);
-  const portraitFrames = useCategoryFrames('portrait');
-  const productFrames = useCategoryFrames('product');
+  const all = useAllFrames();
+  const shelfOf = useShelfOf();
   const presets = usePresetsStore((s) => s.files);
   const removePreset = usePresetsStore((s) => s.remove);
   const { state, add } = useAddPhotos();
-  const { state: productState, pick } = useAddProductPhotos();
+  const { state: productState, pick } = useAddProductPhotos(category);
   const { state: presetState, upload, pickPhotos } = useUploadPreset();
   const key = useSharedArchiveStore((s) => s.key);
   const refresh = useSharedArchiveStore((s) => s.refresh);
   const offline = useSharedArchiveStore((s) => s.offline);
   const [unlocking, setUnlocking] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [editingShelves, setEditingShelves] = useState(false);
+  const [openPreset, setOpenPreset] = useState<PresetFile | null>(null);
 
   // Every visit to the gallery pulls the shared shelf, so a photo added from another
   // phone (or the web) is there without anyone restarting the app.
@@ -61,18 +61,22 @@ export default function GalleryScreen() {
     refresh();
   }, [refresh]);
 
+  const shelf = shelves.find((entry) => entry.id === category) ?? shelves[0];
+
   const onAdd = () => {
     Presets.System.selection();
-    if (category === 'product') {
-      pick();
-      return;
-    }
     if (category === 'presets') {
       pickPhotos();
       return;
     }
-    if (key) add();
-    else setUnlocking(true);
+    // Portrait is the shared archive and needs its password. Every other shelf — Product,
+    // and any the owner made — keeps its photos on this phone, so it just opens the library.
+    if (category === 'portrait') {
+      if (key) add();
+      else setUnlocking(true);
+      return;
+    }
+    pick();
   };
 
   const pullToRefresh = async () => {
@@ -81,24 +85,33 @@ export default function GalleryScreen() {
     setRefreshing(false);
   };
 
-  const counts: Record<GalleryCategory, number> = {
-    portrait: portraitFrames.length,
-    product: productFrames.length,
-    presets: presets.length,
-  };
+  const counts: Record<string, number> = {};
+  for (const frame of all) {
+    const id = shelfOf(frame);
+    counts[id] = (counts[id] ?? 0) + 1;
+  }
+  // Presets counts files, not frames: a .cube has no picture to open as a frame.
+  counts.presets = presets.length;
 
   const adding =
-    category === 'portrait' ? state === 'adding' : category === 'product' ? productState === 'adding' : presetState === 'picking';
+    category === 'portrait'
+      ? state === 'adding'
+      : category === 'presets'
+        ? presetState === 'picking'
+        : productState === 'adding';
 
-  const imagePresets = presets.filter(isImage);
-  const otherPresets = presets.filter((file) => !isImage(file));
+  const otherPresets = category === 'presets' ? presets.filter((file) => !isImage(file)) : [];
+  const showArchiveButton = category === 'portrait' || category === 'product';
 
   const askRemovePreset = (file: PresetFile) => {
     confirmDelete({
       title: '¿Quitar este preset?',
       message: 'Solo se quita de la app. El archivo original sigue en tu teléfono.',
       confirmLabel: 'Quitar',
-      onConfirm: () => removePreset(file.id),
+      onConfirm: () => {
+        setOpenPreset(null);
+        removePreset(file.id);
+      },
     });
   };
 
@@ -117,7 +130,9 @@ export default function GalleryScreen() {
               accessibilityRole="header">
               Galería
             </Text>
-            <Text className="text-[14px] text-muted">{SUBTITLE[category]}</Text>
+            <Text className="text-[14px] text-muted">
+              {shelf.builtIn ? `Pairo · ${shelf.label.toLowerCase()}` : shelf.label}
+            </Text>
           </View>
 
           <Pressable
@@ -132,7 +147,13 @@ export default function GalleryScreen() {
           </Pressable>
         </View>
 
-        <GalleryCategories value={category} onChange={setCategory} counts={counts} />
+        <GalleryCategories
+          shelves={shelves}
+          value={category}
+          onChange={setCategory}
+          onEdit={() => setEditingShelves(true)}
+          counts={counts}
+        />
 
         {state === 'denied' ? (
           <Text className="-mt-3 text-[12px] text-muted">
@@ -155,7 +176,7 @@ export default function GalleryScreen() {
           </Text>
         ) : null}
 
-        {category === 'portrait' || category === 'product' ? (
+        {frames.length > 0 ? (
           <View className="gap-8">
             {frames.map((frame, index) => (
               <Animated.View key={frame.id} entering={enterStaggered(index)}>
@@ -165,30 +186,33 @@ export default function GalleryScreen() {
           </View>
         ) : null}
 
+        {frames.length === 0 && category !== 'presets' ? (
+          <Card>
+            <Text className="text-base text-foreground">Aquí todavía no hay nada.</Text>
+            <Text className="text-[13px] leading-relaxed text-muted">
+              Toca «Añadir fotos» y elige de tu biblioteca. Se quedan en este teléfono.
+            </Text>
+          </Card>
+        ) : null}
+
         {category === 'presets' ? (
           <View className="gap-6">
-            {frames.length > 0 ? (
-              <View className="gap-8">
-                {frames.map((frame, index) => (
-                  <Animated.View key={frame.id} entering={enterStaggered(index)}>
-                    <FrameCard frame={frame} index={index} category="presets" />
-                  </Animated.View>
-                ))}
-              </View>
-            ) : null}
-
             {otherPresets.length > 0 ? (
               <Card list>
                 {otherPresets.map((file) => (
                   <View key={file.id} className="flex-row items-center gap-3 py-3">
-                    <View className="flex-1 gap-0.5">
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Abrir ${file.name}`}
+                      onPress={() => setOpenPreset(file)}
+                      className="flex-1 gap-0.5">
                       <Text className="text-base text-foreground" numberOfLines={1}>
                         {file.name}
                       </Text>
                       <Text className="font-mono text-[11px] text-muted" numberOfLines={1}>
                         {file.mime || 'archivo'}
                       </Text>
-                    </View>
+                    </Pressable>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Quitar ${file.name}`}
@@ -230,6 +254,12 @@ export default function GalleryScreen() {
           </View>
         ) : null}
 
+        {showArchiveButton && frames.length > 0 ? (
+          <Text className="text-center text-[12px] leading-relaxed text-muted">
+            Toca una foto para verla entera, descargarla o moverla a otra categoría.
+          </Text>
+        ) : null}
+
         <Text className="py-1 text-center font-mono text-[11px] tracking-[0.2em] text-muted">
           {'\\ ∵ /'}
         </Text>
@@ -243,10 +273,17 @@ export default function GalleryScreen() {
           // "Añadir fotos", not "guardar la contraseña". It waits for the sheet's own
           // closing animation: iOS refuses to present the photo picker on top of a modal
           // that is still dismissing, and the picker then never appears at all.
-          // Nothing to do when the sheet was cancelled or the password was refused — the
-          // picker must never open on a password the server has not accepted.
           if (useSharedArchiveStore.getState().key) setTimeout(add, 400);
         }}
+      />
+
+      <ShelvesSheet visible={editingShelves} onClose={() => setEditingShelves(false)} />
+
+      <PresetDetailSheet
+        file={openPreset}
+        shelfLabel={shelf.label}
+        onClose={() => setOpenPreset(null)}
+        onRemove={askRemovePreset}
       />
     </View>
   );

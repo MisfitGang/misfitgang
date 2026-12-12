@@ -1,32 +1,44 @@
 ---
 name: gallery-shelves
-description: Galería has three client-side shelves (Portrait/Product/Presets); where each photo set lives and why they are not server categories.
+description: Galería's shelves are owned by a store (built-ins + custom, reorderable); photos move between them; preset detail and the text-field-in-modal crash.
 metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-12T07:27:52.879Z
+  modified: 2026-12-12T07:43:17.787Z
 ---
 
-Galería is split into three shelves, chosen on chip tabs and remembered in MMKV:
+Galería's shelves are now a stored list, not three fixed values.
 
-- **Portrait** — `useArchiveFrames()`: the bundled prints plus everything on the shared
-  backend archive (`archive_photos`). This is the only shelf that syncs.
-- **Product** — two bundled Heineken shots in `src/features/archive/data/frames.ts`
-  (`productFrames`), plus anything the owner adds from this phone via
-  `useProductStore` + `useAddProductPhotos` (copied into the documents folder).
-- **Presets** — `usePresetsStore` + `useUploadPreset` (system file picker, or the photo
-  library for reference images); files copied into documents/presets. Non-image presets
-  (.cube, .xmp) list as rows; images render as frames.
+- **`useShelvesStore`** (`features/archive/store/shelves-store.ts`, key `gallery-shelves`):
+  `shelves: GalleryShelf[]` (`{id, label, builtIn}`), the open `category`, plus
+  `addShelf` (returns the new id), `renameShelf`, `removeShelf` (built-ins refused;
+  deleting the open shelf falls back to the first), `moveShelf(id, ±1)`. Its custom `merge`
+  rebuilds the built-ins from `DEFAULT_SHELVES` so a stale saved list never loses them.
+- **`usePlacementStore`** (key `gallery-placement`): only *moves* are stored
+  (`frameID → shelfID`). `defaultShelfOf` derives the rest from the id —
+  `upload-*`/bundled → portrait, `product-*` → product, `preset-*` → presets — and a frame
+  carrying its own `shelf` field (a photo added inside a custom shelf) is believed.
+- Moving happens in the viewer: "MOVER A OTRA CATEGORÍA" → `MoveSheet`. Offered for
+  uploaded/product/preset frames only; the nine published prints stay on Portrait.
+- Creating a shelf in `ShelvesSheet` also opens it (a new chip at the far end of the row is
+  otherwise off-screen; `GalleryCategories` scrolls the row to the end when it grows).
+- `PresetDetailSheet` + `lib/preset-preview.ts` read a preset's own file: a `.cube` is
+  parsed and drawn as an 11-step neutral ramp plus R/G/B swatches; an `.xmp` lists the
+  adjustments it actually sets. It never fakes a preview it cannot compute.
+- **Crash fixed:** a `Modal` wrapping `KeyboardAvoidingView` from
+  `react-native-keyboard-controller` reloaded the whole JS bundle when several characters
+  arrived at once. The sheets (`shelves-sheet`, `unlock-sheet`) now use React Native's own
+  `KeyboardAvoidingView` and type fine.
+- **Tab bar:** on Android the selected tab's Material indicator pill must not be
+  `tintColor` (the near-white accent) — it becomes a white pill with a white icon. Set
+  `indicatorColor={useThemeColor('surface')}` on `NativeTabs`.
 
-**Why:** the user asked for categories inside Galería without asking to change the
-published site or the backend; the `archive_photos` table has no category column.
-**How to apply:** "Añadir fotos" on Portrait uploads to the shared archive (needs the
-archive password); on Product/Presets it stays local to the phone. Adding server-side
-presets or a product category would need a new column + route on `backend/api-service`.
+**Why:** the user asked for movable photos, reorderable/creatable categories and a preset
+detail view, all at once.
+**How to apply:** add new shelf features against these two stores; never re-introduce a
+`GALLERY_CATEGORIES`-style constant. The labels still come from code in Spanish.
 
-**Chip trap:** the selected shelf chip must not invert to a light plate with dark ink —
-`useThemeColor`/className repainting lagged and the label vanished white-on-white when a
-chip became selected after first paint. Instead all chips keep the same near-white label
-and the open one is marked by an accent "●" plus a lighter plate
-(`src/features/archive/components/gallery-category-chip.tsx`).
+**Chip trap:** the selected chip must not invert to a light plate with dark ink — the label
+vanished white-on-white after first paint. All chips keep the near-white label; the open
+one is marked by an accent "●" plus a lighter plate.

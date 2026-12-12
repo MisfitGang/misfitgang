@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Modal, Text, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, Modal, Text, View } from 'react-native';
 import { Input, Label, TextField } from 'heroui-native';
 
 import { Pressable, pressHaptic } from '@/components/pressable';

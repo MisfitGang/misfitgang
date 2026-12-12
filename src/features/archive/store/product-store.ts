@@ -3,13 +3,17 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { zustandStorage } from '@/lib/storage';
 
-/** A picture added to the Product shelf from this phone. */
+/** A picture added from this phone to one of the local shelves (Product, or one of the
+ *  owner's own). */
 export type ProductPhoto = {
   id: string;
   uri: string;
   name: string;
   width: number;
   height: number;
+  /** The shelf it was added to; Product when absent, from photos stored before shelves
+   *  could be created. */
+  shelf?: string;
 };
 
 type ProductState = {

@@ -17,6 +17,7 @@ import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import { Grain } from '@/features/archive/components/grain';
 import type { Frame } from '@/features/archive/data/frames';
+import type { GalleryCategory } from '@/features/archive/types/gallery-category';
 import {
   isAddedProductFrame,
   isPresetFrame,
@@ -24,9 +25,12 @@ import {
   presetIdOf,
   productIdOf,
   sharedPhotoIdOf,
+  useShelfOf,
 } from '@/features/archive/lib/archive-frames';
 import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { useRemovePhoto } from '@/features/archive/hooks/use-remove-photo';
+import { MoveSheet } from '@/features/archive/components/move-sheet';
+import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore } from '@/features/archive/store/product-store';
 import { useShareFrame } from '@/features/archive/hooks/use-share-frame';
@@ -46,10 +50,19 @@ function downloadLabel(state: DownloadState): string {
   return 'Descargar foto';
 }
 
-export function FrameViewer({ frames, index: initial }: { frames: Frame[]; index: number }) {
+export function FrameViewer({
+  frames,
+  index: initial,
+}: {
+  frames: Frame[];
+  index: number;
+}) {
   const { remove: removePhoto } = useRemovePhoto();
   const removePreset = usePresetsStore((s) => s.remove);
   const removeProductPhoto = useProductStore((s) => s.remove);
+  const place = usePlacementStore((s) => s.place);
+  const shelfOf = useShelfOf();
+  const [moving, setMoving] = useState(false);
   const [index, setIndex] = useState(initial);
   // A photo can be removed from under the viewer (by its own QUITAR, or by an upload
   // list change); fall back to the last frame rather than reading undefined.
@@ -254,6 +267,21 @@ export function FrameViewer({ frames, index: initial }: { frames: Frame[]; index
               </Text>
             ) : null}
 
+            {/* Moving is for the owner's own work: the nine published prints are the
+                archive itself and stay on the shelf they define. Any photograph or preset
+                the owner added can go to another shelf, including one they made. */}
+            {isUploadedFrame(frame) || isAddedProductFrame(frame) || isPresetFrame(frame) ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Mover a otra categoría"
+                onPress={() => setMoving(true)}
+                className="items-center py-1">
+                <Text className="font-mono text-[11px] tracking-[0.14em] text-foreground/70">
+                  MOVER A OTRA CATEGORÍA
+                </Text>
+              </Pressable>
+            ) : null}
+
             {/* Only a photograph the person added can be taken back out; the published
                 nine are the archive itself and stay. */}
             {isUploadedFrame(frame) ? (
@@ -323,6 +351,17 @@ export function FrameViewer({ frames, index: initial }: { frames: Frame[]; index
             ) : null}
           </View>
         </Animated.View>
+
+        <MoveSheet
+          visible={moving}
+          currentShelf={shelfOf(frame)}
+          onMove={(shelfID) => {
+            place(frame.id, shelfID);
+            Presets.System.notificationSuccess();
+            router.back();
+          }}
+          onClose={() => setMoving(false)}
+        />
       </View>
     </GestureDetector>
   );

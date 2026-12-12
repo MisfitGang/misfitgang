@@ -15,6 +15,9 @@ export type Frame = {
   aspect: number;
   /** The first words of Pairo's statement, shown while the full text is elsewhere. */
   caption: string;
+  /** The shelf this frame was created on, for the ones that do not follow from their id
+   *  (a photograph added inside a category the owner made). */
+  shelf?: string;
 };
 
 // The archive's cover is the collage: eyes, a dome, silhouettes and the drawn mark, all
