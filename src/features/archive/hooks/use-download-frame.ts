@@ -55,16 +55,12 @@ export function useDownloadFrame(frame: Frame) {
 
       const file = await prepareFrameFile(frame);
 
-      // The album is passed at creation on purpose: adding the asset afterwards needs a
-      // second pass over the library, and on Android an asset belongs to a single album,
-      // so creating it inside ours is both shorter and the supported direction.
+      // The picture is written into the library on its own, never into an album directly.
+      // The app asks only for add-only access, and under that permission the library
+      // cannot be read — so looking an album up (or handing one to the delete/adjust
+      // paths) is what made a save that had worked report a failure.
       try {
-        const album = await MediaLibrary.Album.get(ALBUM);
-        if (album) {
-          await MediaLibrary.Asset.create(file.uri, album);
-        } else {
-          await MediaLibrary.Album.create(ALBUM, [file.uri], false);
-        }
+        await MediaLibrary.Asset.create(file.uri);
       } catch (error) {
         // A second save of the same photograph collides with the one already there. The
         // picture is in the library either way, so that is a success, not a failure.
