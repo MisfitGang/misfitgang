@@ -87,7 +87,7 @@ export function UnlockSheet({ visible, onClose }: UnlockSheetProps) {
                   setValue(text);
                   if (wrong) setWrong(false);
                 }}
-                placeholder="••••••••"
+                placeholder="Tu contraseña"
                 secureTextEntry
                 autoCapitalize="none"
                 autoCorrect={false}
