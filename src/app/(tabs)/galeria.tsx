@@ -51,6 +51,11 @@ export default function GalleryScreen() {
   const refresh = useSharedArchiveStore((s) => s.refresh);
   const offline = useSharedArchiveStore((s) => s.offline);
   const [unlocking, setUnlocking] = useState(false);
+  // The password kept on the phone is checked against the server on every upload, so the
+  // button says what it is doing and an upload with no connection is refused out loud
+  // instead of quietly going ahead on a password nobody confirmed.
+  const [verifying, setVerifying] = useState(false);
+  const [unverified, setUnverified] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [editingShelves, setEditingShelves] = useState(false);
   const [openPreset, setOpenPreset] = useState<PresetFile | null>(null);
@@ -72,12 +77,29 @@ export default function GalleryScreen() {
   // password is kept once it is accepted, so the owner types it a single time.
   const protectedRun = (action: () => void) => {
     Presets.System.selection();
-    if (useSharedArchiveStore.getState().key) {
-      action();
+    setUnverified(false);
+    if (!useSharedArchiveStore.getState().key) {
+      afterUnlock.current = action;
+      setUnlocking(true);
       return;
     }
-    afterUnlock.current = action;
-    setUnlocking(true);
+    // A kept password is worth nothing until the server has confirmed it again: the owner
+    // may have changed it, and this phone would otherwise keep uploading under an old one.
+    setVerifying(true);
+    useSharedArchiveStore.getState().verifyKey().then((result) => {
+      setVerifying(false);
+      if (result === 'ok') {
+        action();
+        return;
+      }
+      if (result === 'offline') {
+        setUnverified(true);
+        Presets.System.notificationWarning();
+        return;
+      }
+      afterUnlock.current = action;
+      setUnlocking(true);
+    });
   };
 
   const addToShelf = () => {
@@ -111,11 +133,12 @@ export default function GalleryScreen() {
   counts.presets = presets.length;
 
   const adding =
-    category === 'portrait'
+    verifying ||
+    (category === 'portrait'
       ? state === 'adding'
       : category === 'presets'
         ? presetState === 'picking'
-        : productState === 'adding';
+        : productState === 'adding');
 
   const otherPresets = category === 'presets' ? presets.filter((file) => !isImage(file)) : [];
   const showArchiveButton = category === 'portrait' || category === 'product';
@@ -159,7 +182,7 @@ export default function GalleryScreen() {
             onPress={onAdd}
             className="rounded-full border border-border bg-surface px-4 py-2.5">
             <Text className="font-ui text-[14px] text-foreground">
-              {adding ? 'Añadiendo…' : '＋ Añadir fotos'}
+              {verifying ? 'Comprobando…' : adding ? 'Añadiendo…' : '＋ Añadir fotos'}
             </Text>
           </Pressable>
         </View>
@@ -180,6 +203,12 @@ export default function GalleryScreen() {
         {state === 'failed' || productState === 'failed' || presetState === 'failed' ? (
           <Text className="-mt-3 text-[12px] text-muted">
             No se pudieron añadir. Inténtalo otra vez.
+          </Text>
+        ) : null}
+        {unverified ? (
+          <Text className="-mt-3 text-[12px] text-muted">
+            Sin conexión: la contraseña no se pudo comprobar, así que no se subió nada.
+            Inténtalo cuando vuelvas a tener señal.
           </Text>
         ) : null}
         {state === 'locked' ? (
@@ -257,11 +286,15 @@ export default function GalleryScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Subir archivo de preset"
-              isDisabled={presetState === 'picking'}
+              isDisabled={presetState === 'picking' || verifying}
               onPress={onUploadPreset}
               className="flex-row items-center justify-center gap-2 rounded-xl bg-accent py-3.5">
               <Text className="font-ui text-[15px] text-accent-foreground">
-                {presetState === 'picking' ? 'Abriendo archivos…' : '＋ Subir archivo'}
+                {verifying
+                  ? 'Comprobando…'
+                  : presetState === 'picking'
+                    ? 'Abriendo archivos…'
+                    : '＋ Subir archivo'}
               </Text>
             </Pressable>
 

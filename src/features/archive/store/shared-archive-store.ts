@@ -1,9 +1,12 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { listSharedPhotos } from '@/features/archive/lib/archive-api';
+import { checkArchiveKey, listSharedPhotos } from '@/features/archive/lib/archive-api';
 import type { SharedPhoto } from '@/features/archive/types/shared-photo';
 import { zustandStorage } from '@/lib/storage';
+
+/** What the server says about the password this phone carries. */
+export type KeyCheck = 'ok' | 'wrong' | 'offline' | 'missing';
 
 type SharedArchiveState = {
   photos: SharedPhoto[];
@@ -14,6 +17,13 @@ type SharedArchiveState = {
   /** The last fetch failed — the app says so rather than showing an empty shelf. */
   offline: boolean;
   setKey: (key: string | null) => void;
+  /**
+   * Asks the server whether the password this phone holds is still the archive's.
+   * A kept password is never trusted on its own: the owner can change it on the server,
+   * and a phone holding the old one must be sent back to the prompt rather than allowed
+   * to put anything into the gallery.
+   */
+  verifyKey: () => Promise<KeyCheck>;
   refresh: () => Promise<void>;
   setPhotos: (photos: SharedPhoto[]) => void;
 };
@@ -33,6 +43,20 @@ export const useSharedArchiveStore = create<SharedArchiveState>()(
       offline: false,
 
       setKey: (key) => set({ key }),
+
+      verifyKey: async () => {
+        const held = get().key;
+        if (!held) return 'missing';
+        try {
+          const ok = await checkArchiveKey(held);
+          // A refused password is dropped here, so the next tap asks for it again instead
+          // of failing silently on every upload for the rest of the app's life.
+          if (!ok) set({ key: null });
+          return ok ? 'ok' : 'wrong';
+        } catch {
+          return 'offline';
+        }
+      },
 
       setPhotos: (photos) => set({ photos, loading: false, offline: false }),
 
