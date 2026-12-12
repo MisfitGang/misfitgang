@@ -7,4 +7,3 @@
 - [Boot splash](boot-splash.md): the launch screen is the icon artwork on #040404; where the art lives and the SplashScreen import trap.
 - [Info portrait](info-portrait.md): Info opens with Pairo's portrait, which already carries his statement.
 - [Gallery shelves](gallery-shelves.md): shelves store, moving photos, preset detail, the modal text-field crash, and the chip ink trap.
-- [Frame files & thumbnails](frame-file-thumbs.md): share/save go through one file preparer; write-only Photos access; local 1000px thumbnails; the viewer footer layout.

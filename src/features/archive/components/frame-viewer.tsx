@@ -33,7 +33,7 @@ import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore } from '@/features/archive/store/product-store';
 import { useShareFrame } from '@/features/archive/hooks/use-share-frame';
-import { useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
+import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
 import { confirmDelete } from '@/lib/confirm';
 import { imageFade, springs, timing } from '@/lib/motion';
 
@@ -197,29 +197,15 @@ export function FrameViewer({
             </Text>
           </View>
 
-          {/* A photograph can run as deep as the caption band, so the footer sits on its
-              own ink rather than trusting the picture to be dark under white type. */}
-          <LinearGradient
-            colors={['rgba(10,9,8,0)', 'rgba(10,9,8,0.92)']}
-            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 340 }}
-            pointerEvents="none"
-          />
-
           <View
-            className="mt-auto gap-3 px-5 pb-safe-offset-4"
+            className="absolute inset-x-0 gap-3 px-5"
+            style={{ bottom: VIEWER_BOX.bottomInset - 118 }}
             pointerEvents="box-none">
-            {/* Explicit line heights: Android's display face has taller ascenders than
-                iOS's and, left to the default leading, the title and its subtitle closed
-                over each other. */}
             <View className="gap-1">
-              <Text
-                numberOfLines={2}
-                className="font-display text-[24px] leading-8 tracking-tight text-foreground">
+              <Text className="font-display text-[24px] tracking-tight text-foreground">
                 {frame.title}
               </Text>
-              <Text className="text-[12px] leading-4 text-foreground/70">
-                Pairo · Archivo fotográfico
-              </Text>
+              <Text className="text-[12px] text-muted">Pairo · Archivo fotográfico</Text>
             </View>
 
             {/* Downloading and sharing are the archive's two real actions, and they sit
@@ -240,9 +226,7 @@ export function FrameViewer({
                     ? 'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 opacity-90'
                     : 'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5'
                 }>
-                <Text
-                  numberOfLines={1}
-                  className="shrink text-[15px] font-ui leading-5 text-accent-foreground">
+                <Text className="text-[15px] font-ui text-accent-foreground">
                   {downloadLabel(downloadState)}
                 </Text>
               </Pressable>
@@ -254,7 +238,7 @@ export function FrameViewer({
                 accessibilityLabel="Compartir foto"
                 accessibilityState={{ disabled: shareState === 'sharing' }}
                 className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-4 py-3.5">
-                <Text numberOfLines={1} className="shrink text-[15px] font-ui leading-5 text-foreground">
+                <Text className="text-[15px] font-ui text-foreground">
                   {shareState === 'sharing' ? 'Preparando…' : 'Compartir foto'}
                 </Text>
               </Pressable>

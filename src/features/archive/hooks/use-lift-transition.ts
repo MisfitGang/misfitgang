@@ -12,12 +12,8 @@ import { takeLift } from '@/features/archive/lib/lift';
 import { durations, springs } from '@/lib/motion';
 
 /** The viewer's vertical rhythm: the photo box sits between the top chrome and the
- *  caption block. Exported so the lift can compute its destination before layout.
- *
- *  The bottom inset is the tallest the caption block gets — an uploaded photograph also
- *  carries its Mover and Quitar rows — so the picture always ends above the controls
- *  instead of running behind them on a small Android screen. */
-export const VIEWER_BOX = { top: 96, bottomInset: 264 };
+ *  caption block. Exported so the lift can compute its destination before layout. */
+export const VIEWER_BOX = { top: 96, bottomInset: 210 };
 
 /** Contain-fit `aspect` (w/h) inside a box, centered. Returns the photo's own rect. */
 export const containFit = (

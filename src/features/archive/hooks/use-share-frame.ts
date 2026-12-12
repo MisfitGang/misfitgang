@@ -1,9 +1,9 @@
-import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
+import * as Sharing from 'expo-sharing';
 import { Presets } from 'react-native-pulsar';
 
 import { archive, type Frame } from '@/features/archive/data/frames';
-import { mimeOfFile, prepareFrameFile } from '@/features/archive/lib/frame-file';
+import { copyFrameToCache } from '@/features/archive/lib/frame-file';
 
 export type ShareState = 'idle' | 'sharing' | 'unsupported' | 'failed';
 
@@ -26,14 +26,11 @@ export function useShareFrame(frame: Frame) {
         setState('unsupported');
         return;
       }
-      // The share sheet takes a `file://` address on Android, which is what the prepared
-      // copy is; the type comes from the file itself so a PNG is not sent as a JPEG.
-      const file = await prepareFrameFile(frame);
-      const mime = mimeOfFile(file.name);
+      const file = await copyFrameToCache(frame);
       await Sharing.shareAsync(file.uri, {
-        mimeType: mime,
+        mimeType: 'image/jpeg',
         dialogTitle: `${frame.title} · ${archive.name}`,
-        UTI: mime === 'image/png' ? 'public.png' : 'public.jpeg',
+        UTI: 'public.jpeg',
       });
       setState('idle');
     } catch {
