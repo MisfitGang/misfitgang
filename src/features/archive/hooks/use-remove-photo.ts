@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Presets } from 'react-native-pulsar';
 
 import { deleteSharedPhoto, isWrongKey } from '@/features/archive/lib/archive-api';
+import { thumbFileOf } from '@/features/archive/lib/photo-thumbs';
+import { usePhotoThumbsStore } from '@/features/archive/store/photo-thumbs-store';
 import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
 
 export type RemoveState = 'idle' | 'removing' | 'locked' | 'failed';
@@ -24,6 +26,14 @@ export function useRemovePhoto() {
     setState('removing');
     try {
       await deleteSharedPhoto(id, key);
+      // The photograph is gone from the archive, so its small copy on this phone goes too.
+      usePhotoThumbsStore.getState().forget(id);
+      try {
+        const thumb = thumbFileOf(id);
+        if (thumb.exists) thumb.delete();
+      } catch {
+        // A thumbnail left behind is only wasted space, not a broken shelf.
+      }
       await refresh();
       Presets.System.notificationSuccess();
       setState('idle');

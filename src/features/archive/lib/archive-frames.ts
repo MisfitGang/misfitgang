@@ -5,6 +5,7 @@ import {
   productFrames,
   type Frame,
 } from '@/features/archive/data/frames';
+import { usePhotoThumbsStore } from '@/features/archive/store/photo-thumbs-store';
 import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore, type ProductPhoto } from '@/features/archive/store/product-store';
@@ -22,26 +23,32 @@ import type { PresetFile } from '@/features/archive/types/preset-file';
  */
 export function useArchiveFrames(): Frame[] {
   const photos = useSharedArchiveStore((s) => s.photos);
+  const thumbs = usePhotoThumbsStore((s) => s.thumbs);
 
   return useMemo(
     () => [
       ...bundledFrames,
-      ...photos.map(
-        (photo): Frame => ({
+      ...photos.map((photo): Frame => {
+        // The shelf paints a thumbnail this phone made; the viewer opens the real picture.
+        // Until a thumbnail exists the photograph is shown from its own URL, so a new
+        // photo is never a blank card.
+        const thumb = thumbs[photo.id];
+        return {
           // `upload-` keeps a shared id from ever colliding with a bundled one.
           id: `upload-${photo.id}`,
           number: String(photo.number).padStart(2, '0'),
           title: photo.title,
-          source: { uri: photo.url },
+          source: { uri: thumb ?? photo.url },
+          full: { uri: photo.url },
           aspect: photo.height > 0 ? photo.width / photo.height : 1,
           caption: `Añadida el ${new Date(photo.createdAt).toLocaleDateString('es-ES', {
             day: 'numeric',
             month: 'long',
           })}.`,
-        })
-      ),
+        };
+      }),
     ],
-    [photos]
+    [photos, thumbs]
   );
 }
 

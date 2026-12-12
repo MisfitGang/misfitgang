@@ -11,6 +11,12 @@ export type Frame = {
   number: string;
   title: string;
   source: ImageSourcePropType;
+  /**
+   * The picture at full size, when `source` is a small copy of it. A photograph on the
+   * shared archive is shown from a thumbnail on the shelf and from its own bytes in the
+   * viewer, and sharing or saving always takes the full one.
+   */
+  full?: ImageSourcePropType;
   /** width / height — the frame keeps its own proportions everywhere it appears. */
   aspect: number;
   /** The first words of Pairo's statement, shown while the full text is elsewhere. */

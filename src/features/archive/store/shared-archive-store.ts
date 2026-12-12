@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { checkArchiveKey, listSharedPhotos } from '@/features/archive/lib/archive-api';
+import { usePhotoThumbsStore } from '@/features/archive/store/photo-thumbs-store';
 import type { SharedPhoto } from '@/features/archive/types/shared-photo';
 import { zustandStorage } from '@/lib/storage';
 
@@ -67,6 +68,9 @@ export const useSharedArchiveStore = create<SharedArchiveState>()(
         try {
           const photos = await listSharedPhotos();
           set({ photos, loading: false, offline: false });
+          // The shelf paints small copies; making the ones this phone is missing happens
+          // behind the list, one photograph at a time, so nothing waits on it.
+          void usePhotoThumbsStore.getState().ensure(photos);
         } catch {
           set({ loading: false, offline: true });
         }
