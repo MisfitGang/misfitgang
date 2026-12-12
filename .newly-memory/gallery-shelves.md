@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-12T08:11:55.367Z
+  modified: 2026-12-12T09:14:34.745Z
 ---
 
 Galería's shelves are now a stored list, not three fixed values.
@@ -44,8 +44,12 @@ detail view, all at once.
 which opens `UnlockSheet` and remembers the tapped action in an `afterUnlock` ref; the
 sheet's `onClose` runs it after 400 ms only when a key now exists (iOS refuses to present
 a picker over a dismissing modal). The key is stored once in MMKV, so it is typed once
-per device. Honest limit: Portrait is verified server-side; the local shelves' uploads are
-guarded by the device-side password only.
+per device. **Server-verified on every upload:** `protectedRun` calls
+`useSharedArchiveStore.verifyKey()` (GET `/archive/key`, `X-Archive-Key`) before acting, so a
+kept password is never trusted on its own; a 401 clears the stored key and reopens the
+sheet, a network failure sets `unverified` and uploads nothing. The server secret is
+`UPLOAD_PASSWORD` (or `MISFITGANG`) in backend/api-service. The sheet's field placeholder
+is "Tu contraseña" — eight bullets read as an already-filled field.
 
 **Chip trap:** the selected chip must not invert to a light plate with dark ink — the label
 vanished white-on-white after first paint. All chips keep the near-white label; the open
