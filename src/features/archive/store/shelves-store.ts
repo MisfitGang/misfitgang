@@ -77,14 +77,25 @@ export const useShelvesStore = create<ShelvesState>()(
       // the owner's own shelves come from storage.
       merge: (persisted, current) => {
         const saved = persisted as Partial<ShelvesState> | undefined;
-        const mine = (saved?.shelves ?? []).filter((shelf) => !shelf.builtIn);
-        const known = new Set(saved?.shelves?.map((shelf) => shelf.id));
-        const builtIns = DEFAULT_SHELVES.filter((shelf) => known.has(shelf.id));
-        const shelves = [...(builtIns.length > 0 ? builtIns : DEFAULT_SHELVES), ...mine];
-        const category = shelves.some((shelf) => shelf.id === saved?.category)
+        const byID = new Map(DEFAULT_SHELVES.map((shelf) => [shelf.id, shelf]));
+        // The saved order is kept exactly — a built-in shelf is rebuilt from the app (so a
+        // renamed label stays current) but stays where the owner put it. Rebuilding all
+        // built-ins at the front, as this used to, silently undid every reorder on relaunch.
+        const shelves = (saved?.shelves ?? [])
+          .map((shelf) => (shelf.builtIn ? byID.get(shelf.id) : shelf))
+          .filter((shelf): shelf is GalleryShelf => shelf !== undefined);
+
+        // A shelf list saved before a version that renamed the built-in ones still has to
+        // offer all three, so any built-in the saved list never had is added at the end.
+        for (const shelf of DEFAULT_SHELVES) {
+          if (!shelves.some((entry) => entry.id === shelf.id)) shelves.push(shelf);
+        }
+
+        const settled = shelves.length > 0 ? shelves : DEFAULT_SHELVES;
+        const category = settled.some((shelf) => shelf.id === saved?.category)
           ? (saved?.category as string)
-          : shelves[0].id;
-        return { ...current, ...saved, shelves, category };
+          : settled[0].id;
+        return { ...current, ...saved, shelves: settled, category };
       },
     }
   )

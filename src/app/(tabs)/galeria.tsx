@@ -161,7 +161,7 @@ export default function GalleryScreen() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} tintColor="#9A9A9E" />
         }
-        contentContainerClassName="px-5 pt-safe-offset-2 pb-safe-offset-22 gap-6">
+        contentContainerClassName="px-5 pt-safe-offset-2 pb-safe-offset-28 gap-6">
         <View className="flex-row items-end justify-between gap-3 pt-2">
           <View className="flex-1 gap-1.5">
             <Text
