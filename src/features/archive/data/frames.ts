@@ -27,7 +27,7 @@ export const archiveCover = require('../../../../assets/archive/cover-bg.jpg') a
 // Pairo at the desk, in his own words: the portrait that opens the Info tab. It carries
 // the statement on the picture itself, so the tab does not repeat it in type.
 export const archivePortrait = require('../../../../assets/archive/pairo.jpg') as ImageSourcePropType;
-export const archivePortraitAspect = 1170 / 1062;
+export const archivePortraitAspect = 1440 / 1305;
 
 // The Product shelf: the owner's own product photographs, bundled with the app. They are
 // a different body of work from the portraits, so they live in their own category rather
