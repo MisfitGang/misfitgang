@@ -26,6 +26,28 @@ export const archiveCover = require('../../../../assets/archive/cover-bg.jpg') a
 export const archivePortrait = require('../../../../assets/archive/pairo.jpg') as ImageSourcePropType;
 export const archivePortraitAspect = 1170 / 1062;
 
+// The Product shelf: the owner's own product photographs, bundled with the app. They are
+// a different body of work from the portraits, so they live in their own category rather
+// than at the end of the portrait roll.
+export const productFrames: Frame[] = [
+  {
+    id: 'product-heineken-01',
+    number: '01',
+    title: 'Producto I',
+    source: require('../../../../assets/archive/product-heineken-01.jpg') as ImageSourcePropType,
+    aspect: 1397 / 2096,
+    caption: 'Botella sobre hielo.',
+  },
+  {
+    id: 'product-heineken-02',
+    number: '02',
+    title: 'Producto II',
+    source: require('../../../../assets/archive/product-heineken-02.jpg') as ImageSourcePropType,
+    aspect: 2333 / 3500,
+    caption: 'Dos botellas sobre hielo.',
+  },
+];
+
 export const frames: Frame[] = [
   {
     id: 'reja',

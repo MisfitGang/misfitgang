@@ -29,7 +29,7 @@ export function ContactStrip() {
         {frames.map((frame, index) => (
           <Animated.View key={frame.id} entering={enterStaggered(index)} layout={reflow}>
             <View className="items-center gap-2">
-              <FrameThumb frame={frame} index={index} width={36} height={52} />
+              <FrameThumb frame={frame} index={index} width={36} height={52} category="portrait" />
               <Text className="font-mono text-[10px] text-muted">{frame.number}</Text>
             </View>
           </Animated.View>

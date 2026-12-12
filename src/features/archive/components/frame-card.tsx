@@ -1,17 +1,25 @@
 import { useRef } from 'react';
-import { Text, View } from 'react-native';
-import { useWindowDimensions } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 
 import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import type { Frame } from '@/features/archive/data/frames';
 import { useFrameLift } from '@/features/archive/hooks/use-frame-lift';
+import type { GalleryCategory } from '@/features/archive/types/gallery-category';
 import { imageFade } from '@/lib/motion';
 
-export function FrameCard({ frame, index }: { frame: Frame; index: number }) {
+export function FrameCard({
+  frame,
+  index,
+  category,
+}: {
+  frame: Frame;
+  index: number;
+  category: GalleryCategory;
+}) {
   const { width: screen } = useWindowDimensions();
   const photo = useRef<View>(null);
-  const onPress = useFrameLift(photo, index);
+  const onPress = useFrameLift(photo, index, category);
 
   // Full width minus the screen's 20pt gutters on each side; the frame keeps its own
   // proportions, so a portrait stays a portrait and the caption sits right beneath.

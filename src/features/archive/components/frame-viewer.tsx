@@ -16,9 +16,19 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Image } from '@/components/image';
 import { Pressable } from '@/components/pressable';
 import { Grain } from '@/features/archive/components/grain';
-import { isUploadedFrame, sharedPhotoIdOf, useArchiveFrames } from '@/features/archive/lib/archive-frames';
+import type { Frame } from '@/features/archive/data/frames';
+import {
+  isAddedProductFrame,
+  isPresetFrame,
+  isUploadedFrame,
+  presetIdOf,
+  productIdOf,
+  sharedPhotoIdOf,
+} from '@/features/archive/lib/archive-frames';
 import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { useRemovePhoto } from '@/features/archive/hooks/use-remove-photo';
+import { usePresetsStore } from '@/features/archive/store/presets-store';
+import { useProductStore } from '@/features/archive/store/product-store';
 import { useShareFrame } from '@/features/archive/hooks/use-share-frame';
 import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
 import { confirmDelete } from '@/lib/confirm';
@@ -36,9 +46,10 @@ function downloadLabel(state: DownloadState): string {
   return 'Descargar foto';
 }
 
-export function FrameViewer({ index: initial }: { index: number }) {
-  const frames = useArchiveFrames();
+export function FrameViewer({ frames, index: initial }: { frames: Frame[]; index: number }) {
   const { remove: removePhoto } = useRemovePhoto();
+  const removePreset = usePresetsStore((s) => s.remove);
+  const removeProductPhoto = useProductStore((s) => s.remove);
   const [index, setIndex] = useState(initial);
   // A photo can be removed from under the viewer (by its own QUITAR, or by an upload
   // list change); fall back to the last frame rather than reading undefined.
@@ -263,6 +274,50 @@ export function FrameViewer({ index: initial }: { index: number }) {
                 className="items-center py-1">
                 <Text className="font-mono text-[11px] tracking-[0.14em] text-muted">
                   QUITAR DEL ARCHIVO
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {isAddedProductFrame(frame) ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Quitar de producto"
+                onPress={() =>
+                  confirmDelete({
+                    title: '¿Quitar esta foto?',
+                    message: 'Solo se quita de la app. El original sigue en tu teléfono.',
+                    confirmLabel: 'Quitar',
+                    onConfirm: () => {
+                      removeProductPhoto(productIdOf(frame));
+                      router.back();
+                    },
+                  })
+                }
+                className="items-center py-1">
+                <Text className="font-mono text-[11px] tracking-[0.14em] text-muted">
+                  QUITAR DE PRODUCTO
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {isPresetFrame(frame) ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Quitar de presets"
+                onPress={() =>
+                  confirmDelete({
+                    title: '¿Quitar este preset?',
+                    message: 'Solo se quita de la app. El archivo original sigue en tu teléfono.',
+                    confirmLabel: 'Quitar',
+                    onConfirm: () => {
+                      removePreset(presetIdOf(frame));
+                      router.back();
+                    },
+                  })
+                }
+                className="items-center py-1">
+                <Text className="font-mono text-[11px] tracking-[0.14em] text-muted">
+                  QUITAR DE PRESETS
                 </Text>
               </Pressable>
             ) : null}
