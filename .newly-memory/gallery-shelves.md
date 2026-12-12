@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-12T09:14:34.745Z
+  modified: 2026-12-12T17:17:35.724Z
 ---
 
 Galería's shelves are now a stored list, not three fixed values.
@@ -50,6 +50,13 @@ kept password is never trusted on its own; a 401 clears the stored key and reope
 sheet, a network failure sets `unverified` and uploads nothing. The server secret is
 `UPLOAD_PASSWORD` (or `MISFITGANG`) in backend/api-service. The sheet's field placeholder
 is "Tu contraseña" — eight bullets read as an already-filled field.
+
+**Fixed defects found in a code audit:** the shelves `merge` used to rebuild every built-in
+at the front, undoing any reorder on relaunch; `isAddedProductFrame` matched the two bundled
+Heineken shots (same `product-` prefix), so their viewer offered "Quitar de producto" that
+did nothing — `bundledProductIDs` now excludes them; removing a product photo or preset left
+its copied file behind (`lib/remove-local-file.ts` deletes it in both stores); a partly
+failed shared upload now refreshes anyway; Galería's bottom padding is `pb-safe-offset-28`.
 
 **Chip trap:** the selected chip must not invert to a light plate with dark ink — the label
 vanished white-on-white after first paint. All chips keep the near-white label; the open
