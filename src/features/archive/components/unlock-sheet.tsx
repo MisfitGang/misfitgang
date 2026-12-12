@@ -74,7 +74,8 @@ export function UnlockSheet({ visible, onClose }: UnlockSheetProps) {
                 Contraseña del archivo
               </Text>
               <Text className="text-[14px] leading-relaxed text-muted">
-                Hace falta para añadir o quitar fotos. Se guarda en este teléfono.
+                Hace falta para subir fotos o archivos a cualquier categoría de la galería. Se
+                guarda en este teléfono, así que se pide una sola vez.
               </Text>
             </View>
 

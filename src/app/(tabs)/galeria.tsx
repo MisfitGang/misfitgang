@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RefreshControl, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Presets } from 'react-native-pulsar';
@@ -54,6 +54,9 @@ export default function GalleryScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [editingShelves, setEditingShelves] = useState(false);
   const [openPreset, setOpenPreset] = useState<PresetFile | null>(null);
+  // The add that was tapped before the password was asked for, so it can carry on by itself
+  // once the password is saved — the person asked to add a photo, not to save a password.
+  const afterUnlock = useRef<(() => void) | null>(null);
 
   // Every visit to the gallery pulls the shared shelf, so a photo added from another
   // phone (or the web) is there without anyone restarting the app.
@@ -63,21 +66,35 @@ export default function GalleryScreen() {
 
   const shelf = shelves.find((entry) => entry.id === category) ?? shelves[0];
 
-  const onAdd = () => {
+  // The archive password guards every shelf, not only Portrait: adding a photograph, adding
+  // a product shot, opening a preset from the library and uploading a preset file all ask
+  // for it, so nobody with the phone in their hand can put anything into the gallery. The
+  // password is kept once it is accepted, so the owner types it a single time.
+  const protectedRun = (action: () => void) => {
     Presets.System.selection();
+    if (useSharedArchiveStore.getState().key) {
+      action();
+      return;
+    }
+    afterUnlock.current = action;
+    setUnlocking(true);
+  };
+
+  const addToShelf = () => {
     if (category === 'presets') {
       pickPhotos();
       return;
     }
-    // Portrait is the shared archive and needs its password. Every other shelf — Product,
-    // and any the owner made — keeps its photos on this phone, so it just opens the library.
     if (category === 'portrait') {
-      if (key) add();
-      else setUnlocking(true);
+      add();
       return;
     }
     pick();
   };
+
+  const onAdd = () => protectedRun(addToShelf);
+
+  const onUploadPreset = () => protectedRun(upload);
 
   const pullToRefresh = async () => {
     setRefreshing(true);
@@ -241,7 +258,7 @@ export default function GalleryScreen() {
               accessibilityRole="button"
               accessibilityLabel="Subir archivo de preset"
               isDisabled={presetState === 'picking'}
-              onPress={upload}
+              onPress={onUploadPreset}
               className="flex-row items-center justify-center gap-2 rounded-xl bg-accent py-3.5">
               <Text className="font-ui text-[15px] text-accent-foreground">
                 {presetState === 'picking' ? 'Abriendo archivos…' : '＋ Subir archivo'}
@@ -270,10 +287,14 @@ export default function GalleryScreen() {
         onClose={() => {
           setUnlocking(false);
           // A password just saved is worth acting on straight away: the person tapped
-          // "Añadir fotos", not "guardar la contraseña". It waits for the sheet's own
-          // closing animation: iOS refuses to present the photo picker on top of a modal
-          // that is still dismissing, and the picker then never appears at all.
-          if (useSharedArchiveStore.getState().key) setTimeout(add, 400);
+          // "Añadir fotos" or "Subir archivo", not "guardar la contraseña". It waits for the
+          // sheet's own closing animation: iOS refuses to present the photo picker on top
+          // of a modal that is still dismissing, and the picker then never appears at all.
+          // Nothing runs when the sheet was cancelled or the password was refused — the
+          // picker must never open on a password the server has not accepted.
+          const pending = afterUnlock.current;
+          afterUnlock.current = null;
+          if (pending && useSharedArchiveStore.getState().key) setTimeout(pending, 400);
         }}
       />
 
