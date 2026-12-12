@@ -133,9 +133,15 @@ export const isUploadedFrame = (frame: Frame): boolean => frame.id.startsWith('u
 /** True when this frame is a file the owner added to the Presets shelf. */
 export const isPresetFrame = (frame: Frame): boolean => frame.id.startsWith('preset-');
 
+// The two product photographs that ship with the app carry the same `product-` prefix as
+// the ones added from this phone, so the prefix alone cannot tell them apart — and their
+// viewer offered "Quitar de producto", which removed nothing and left the frame on screen.
+const bundledProductIDs = new Set(productFrames.map((frame) => frame.id));
+
 /** True when this frame is a product picture added from this phone, not one of the two
  *  that ship with the app. */
-export const isAddedProductFrame = (frame: Frame): boolean => frame.id.startsWith('product-');
+export const isAddedProductFrame = (frame: Frame): boolean =>
+  frame.id.startsWith('product-') && !bundledProductIDs.has(frame.id);
 
 /** The shared photo behind a frame id, so a screen can act on it and not just paint it. */
 export const sharedPhotoIdOf = (frame: Frame): string => frame.id.replace(/^upload-/, '');
