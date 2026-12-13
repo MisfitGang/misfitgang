@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -183,7 +183,9 @@ export function FrameViewer({
               accessibilityLabel="Cerrar"
               onPress={close}
               className="size-11 items-center justify-center rounded-full border border-border bg-surface/80">
-              <SymbolView name="xmark" size={15} tintColor="#F6F6F5" />
+              {/* An Ionicon, not an SF Symbol: SymbolView draws nothing on Android, which
+                  left this the only way out of the viewer as a bare empty circle. */}
+              <Ionicons name="close" size={20} color="#F6F6F5" />
             </Pressable>
             <Text className="font-mono text-[12px] tracking-[0.14em] text-foreground/70">
               {frame.number} / {String(frames.length).padStart(2, '0')}

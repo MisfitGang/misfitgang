@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button, Description, Input, Label, TextField } from 'heroui-native';
 import { Text, View } from 'react-native';
@@ -39,7 +39,7 @@ export default function EditArchiveScreen() {
           accessibilityLabel="Volver"
           onPress={() => router.back()}
           className="size-11 items-center justify-center rounded-full border border-border">
-          <SymbolView name="chevron.left" size={16} tintColor="#F6F6F5" />
+          <Ionicons name="chevron-back" size={20} color="#F6F6F5" />
         </Pressable>
         <View className="gap-0.5">
           <Text className="font-display text-[20px] tracking-tight text-foreground">
