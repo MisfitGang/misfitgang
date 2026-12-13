@@ -31,6 +31,7 @@ import { MoveSheet } from '@/features/archive/components/move-sheet';
 import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore } from '@/features/archive/store/product-store';
+import { useSaveFrame } from '@/features/archive/hooks/use-save-frame';
 import { useShareFrame } from '@/features/archive/hooks/use-share-frame';
 import { useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
 import { confirmDelete } from '@/lib/confirm';
@@ -61,6 +62,7 @@ export function FrameViewer({
   // list change); fall back to the last frame rather than reading undefined.
   const frame = frames[index] ?? frames[frames.length - 1];
   const { state: shareState, share: sharePhoto } = useShareFrame(frame);
+  const { state: saveState, save: savePhoto } = useSaveFrame(frame);
 
   const { destination, progress, backdrop, chrome, lifted, origin } = useLiftTransition(
     frame.aspect,
@@ -230,6 +232,25 @@ export function FrameViewer({
               </Text>
             </Pressable>
 
+            {/* The gallery promises a photo can be "descargada", so keeping it on the phone
+                is its own control rather than something hidden behind the share sheet: a
+                share sends the picture elsewhere, this one leaves it in Fotos. */}
+            <Pressable
+              onPress={savePhoto}
+              isDisabled={saveState === 'saving'}
+              accessibilityRole="button"
+              accessibilityLabel="Guardar en Fotos"
+              accessibilityState={{ disabled: saveState === 'saving' }}
+              className="flex-row items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-4 py-3.5">
+              <Text numberOfLines={1} className="text-[15px] font-ui leading-5 text-foreground">
+                {saveState === 'saving'
+                  ? 'Guardando…'
+                  : saveState === 'saved'
+                    ? '✓ Guardada en Fotos'
+                    : '↓ Guardar en Fotos'}
+              </Text>
+            </Pressable>
+
             {shareState === 'unsupported' ? (
               <Text className="text-center text-[12px] text-muted">
                 Este teléfono no puede compartir archivos.
@@ -238,6 +259,16 @@ export function FrameViewer({
             {shareState === 'failed' ? (
               <Text className="text-center text-[12px] text-muted">
                 No se pudo compartir. Inténtalo otra vez.
+              </Text>
+            ) : null}
+            {saveState === 'denied' ? (
+              <Text className="text-center text-[12px] text-muted">
+                Da permiso a Misfit Gang para guardar en Fotos desde Ajustes.
+              </Text>
+            ) : null}
+            {saveState === 'failed' ? (
+              <Text className="text-center text-[12px] text-muted">
+                No se pudo guardar. Inténtalo otra vez.
               </Text>
             ) : null}
 
