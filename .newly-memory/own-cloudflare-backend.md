@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-13T02:26:46.396Z
+  modified: 2026-12-13T05:23:41.158Z
 ---
 
 The owner asked to move both backend services (archive/API and accounts/auth) to his own
@@ -38,3 +38,17 @@ of the Newly test services, without changing the source website.
   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` for auth.
 - The app has no auth client yet: it only calls `/archive/*`, so moving accounts changes
   nothing user-visible until a sign-in screen exists.
+
+**State after the move (2026-12-13):** `misfitgang-api` is live from the repo through
+Cloudflare Workers Builds (branch `main`, deploy command
+`cd backend/api-service 2>/dev/null; bun install; npx wrangler deploy -c wrangler.cloudflare.toml`).
+Its four secrets are loaded and `GET /archive/photos` answers `{"photos":[]}` with 200.
+`misfitgang-auth` is **not** published yet (its host still answers 1042/404).
+
+The old Newly test backend is **suspended** (402 `backend_suspended`, plan inactive), so
+the five original photos (titles 8650, 8634, 8078, 8143, 9642 — ids 8f72930e…,
+f6e833a0…, a3639cc4…, e847a01d…, d2c06d45…) **cannot** be downloaded any more:
+`restore-photos.mjs` has nothing to read. They have to be re-added from the app with
+"Añadir fotos", under the archive password the owner saved. `.env`
+(`EXPO_PUBLIC_API_URL`) and `website/lib/archive-api.ts`'s fallback both point at the new
+Worker now.

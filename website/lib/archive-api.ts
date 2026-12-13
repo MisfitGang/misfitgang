@@ -1,13 +1,10 @@
 /**
- * Where the archive lives. The same Newly Backend the phone app talks to.
- *
- * Set NEXT_PUBLIC_API_URL when building for production (its value ends
- * `-prod.api.newlyapp.com`); the fallback is this project's dev service, which is
- * what the editor uses while the archive is still being built.
+ * Where the archive lives. The same service the phone app talks to — the owner's own
+ * Cloudflare Worker, over their Neon database. Set NEXT_PUBLIC_API_URL to point the
+ * editor somewhere else.
  */
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ??
-  "https://api-b3c1c7f4-07f8-47bc-aeed-83c94d212f51-dev.api.newlyapp.com";
+  process.env.NEXT_PUBLIC_API_URL ?? "https://misfitgang-api.misfitgangrs.workers.dev";
 
 export type SharedPhoto = {
   id: string;
