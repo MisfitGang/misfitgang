@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-12T17:17:35.724Z
+  modified: 2026-12-13T05:59:34.145Z
 ---
 
 Galería's shelves are now a stored list, not three fixed values.
@@ -61,3 +61,9 @@ failed shared upload now refreshes anyway; Galería's bottom padding is `pb-safe
 **Chip trap:** the selected chip must not invert to a light plate with dark ink — the label
 vanished white-on-white after first paint. All chips keep the near-white label; the open
 one is marked by an accent "●" plus a lighter plate.
+
+**Status bar band:** the Galería list scrolls edge to edge, so a photo scrolled up passed
+behind Android's clock. `galeria.tsx` renders a `bg-background pt-safe` band pinned at
+`top-0` above the ScrollView — the paper's own tone, exactly the status-bar height, so it
+is invisible at rest and never reaches the title. A fading gradient was tried first and
+rejected: over 118 px it dimmed the "Galería" heading underneath.

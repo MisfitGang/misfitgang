@@ -314,6 +314,13 @@ export default function GalleryScreen() {
         </Text>
       </Animated.ScrollView>
 
+      {/* The list runs edge to edge under Android's status bar, so a scrolled print passed
+          behind the clock and the two collided. This band is the paper's own tone, exactly
+          the height of the status bar (`pt-safe`): over the empty background at rest it is
+          invisible, and once a photograph slides up it goes under the paper instead of
+          fighting with the clock. It stops at the status bar, so it never covers the title. */}
+      <View className="absolute inset-x-0 top-0 bg-background pt-safe" pointerEvents="none" />
+
       <UnlockSheet
         visible={unlocking}
         onClose={() => {
