@@ -1,16 +1,16 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { instrument, type ResolveConfigFn } from '@microlabs/otel-cf-workers'
 import { APPLE_FORM_POST_ORIGIN, createAuth, type AuthEnv } from './auth'
+import { tracedHandler } from './observability/instrument'
 
 interface Bindings extends AuthEnv {
-  NEWLY_ENV: string
-  NEWLY_PROJECT_ID: string
+  NEWLY_ENV?: string
+  NEWLY_PROJECT_ID?: string
   LOG_LEVEL: string
-  // Uptrace OTLP exporter — kept in sync with api-service. UPTRACE_OTLP_URL is
-  // a per-env [vars] entry; UPTRACE_DSN is a Worker Secret PUT'd by deploy.sh.
-  UPTRACE_OTLP_URL: string
-  UPTRACE_DSN: string
+  // Uptrace OTLP exporter — kept in sync with api-service, and optional for the
+  // same reason: an owner's own Cloudflare deployment has no Uptrace project.
+  UPTRACE_OTLP_URL?: string
+  UPTRACE_DSN?: string
 }
 
 type Variables = Record<string, never>
@@ -44,20 +44,5 @@ app.all('/api/auth/*', (c) => {
   return auth.handler(c.req.raw)
 })
 
-const handler = {
-  fetch: app.fetch,
-}
-
-const otelConfig: ResolveConfigFn = (env: Bindings) => ({
-  exporter: {
-    url: env.UPTRACE_OTLP_URL,
-    headers: { 'uptrace-dsn': env.UPTRACE_DSN ?? '' },
-  },
-  service: {
-    name: `${env.NEWLY_PROJECT_ID ?? 'unknown'}-auth`,
-    version: env.NEWLY_ENV ?? 'unknown',
-    namespace: 'newly-tenant',
-  },
-})
-
-export default instrument(handler, otelConfig)
+// Uptrace tracing when the platform binds it; a plain handler otherwise.
+export default tracedHandler<Bindings>({ fetch: app.fetch })

@@ -1,0 +1,38 @@
+# Deploy the archive API to the owner's own Cloudflare account.
+#
+# This file is deliberately separate from wrangler.toml: that one is Newly's
+# (it carries the platform's placeholders and Uptrace endpoint), and this one is
+# for Cloudflare Workers Builds connected to the GitHub repository. Deploy it with
+#
+#   npx wrangler deploy -c wrangler.cloudflare.toml
+#
+# from this directory. Nothing here needs a Newly account.
+name = "misfitgang-api"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+# The archive keeps its originals in the `storage` bucket. The other two bindings
+# exist because the app's storage layer resolves all three; create them alongside
+# so the same code runs unchanged.
+[[r2_buckets]]
+binding = "R2_STORAGE"
+bucket_name = "misfitgang-storage"
+
+[[r2_buckets]]
+binding = "R2_BLOBS"
+bucket_name = "misfitgang-blobs"
+
+[[r2_buckets]]
+binding = "R2_PUBLIC"
+bucket_name = "misfitgang-public"
+
+[vars]
+NEWLY_ENV = "prod"
+NEWLY_PROJECT_ID = "misfitgang"
+LOG_LEVEL = "info"
+# UPTRACE_OTLP_URL is intentionally absent: with no tracing endpoint the worker
+# answers requests plainly instead of exporting spans. See src/observability/instrument.ts.
+
+[observability]
+enabled = true

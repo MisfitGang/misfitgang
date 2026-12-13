@@ -20,9 +20,11 @@ export interface Bindings {
   MISFITGANG?: string
   // Uptrace OTLP exporter — see infra/uptrace/ and the per-tenant observability
   // spec. UPTRACE_OTLP_URL is a [vars] entry (per-env constant); UPTRACE_DSN
-  // is a Worker Secret PUT'd by deploy.sh after wrangler deploy.
-  UPTRACE_OTLP_URL: string
-  UPTRACE_DSN: string
+  // is a Worker Secret PUT'd by deploy.sh after wrangler deploy. Both are optional:
+  // an owner deploying outside Newly has no Uptrace project, and the worker must
+  // serve requests normally instead of exporting to a URL that does not exist.
+  UPTRACE_OTLP_URL?: string
+  UPTRACE_DSN?: string
 }
 
 export interface Variables {

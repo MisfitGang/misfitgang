@@ -1,0 +1,23 @@
+# Deploy the accounts service (Better Auth) to the owner's own Cloudflare account.
+#
+# Separate from wrangler.toml for the same reason as api-service: that file is
+# Newly's. Deploy with
+#
+#   npx wrangler deploy -c wrangler.cloudflare.toml
+#
+# from this directory. It talks to the same Neon database and the `auth` schema.
+name = "misfitgang-auth"
+main = "src/server.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+NEWLY_ENV = "prod"
+NEWLY_PROJECT_ID = "misfitgang"
+LOG_LEVEL = "info"
+# No UPTRACE_OTLP_URL: without it the worker answers plainly, as with api-service.
+# BETTER_AUTH_URL is a secret, not a var, so the same repository can be deployed to
+# a preview and a production address without editing a tracked file.
+
+[observability]
+enabled = true
