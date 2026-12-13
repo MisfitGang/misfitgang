@@ -1,14 +1,20 @@
 ---
 name: info-portrait
-description: "The Info tab opens with Pairo's portrait, which already carries his statement; don't retype it."
+description: "The Info tab opens with the Misfit Gang poster, then Pairo's portrait; the portrait carries his statement, so don't retype it."
 metadata:
   node_type: memory
   type: project
   originSessionId: a56a42de-8c92-49c0-ab26-2bfe1797255c
-  modified: 2026-12-12T22:47:53.577Z
+  modified: 2026-12-13T01:19:48.136Z
 ---
 
-Info opens with Pairo's own photograph (`assets/archive/pairo.jpg`, exported as
+Above it, Info opens with the productora's poster (`assets/archive/poster.jpg`, `archivePoster`),
+the owner's `AVATAR_APP.jpg` kept verbatim at 1080×1080 and shown whole (`contentFit="contain"`
+in a 1:1 card): the drawn mark over black with the productora line and the story of the 2026
+hacking. Contacto under it reads `archive.contactNote` ("Para sesiones y colaboraciones") then
+`archive.contactEmail`; the old "enlace directo a la galería" block is gone for good.
+
+Below the poster comes Pairo's own photograph (`assets/archive/pairo.jpg`, exported as
 `archivePortrait` / `archivePortraitAspect` from `src/features/archive/data/frames.ts`): his
 declaration is set into the picture itself, ellipsis included. The tab therefore shows the
 portrait instead of repeating `archive.statement` in type. The current picture (replaced
