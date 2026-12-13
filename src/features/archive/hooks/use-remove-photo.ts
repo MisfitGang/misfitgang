@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Presets } from 'react-native-pulsar';
 
 import { deleteSharedPhoto, isWrongKey } from '@/features/archive/lib/archive-api';
+import { usePhotoThumbsStore } from '@/features/archive/store/photo-thumbs-store';
 import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
 
 export type RemoveState = 'idle' | 'removing' | 'locked' | 'failed';
@@ -24,6 +25,8 @@ export function useRemovePhoto() {
     setState('removing');
     try {
       await deleteSharedPhoto(id, key);
+      // The small local copy is the app's, not the server's: it goes with the photograph.
+      usePhotoThumbsStore.getState().forget(id);
       await refresh();
       Presets.System.notificationSuccess();
       setState('idle');

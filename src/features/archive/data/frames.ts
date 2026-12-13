@@ -11,6 +11,9 @@ export type Frame = {
   number: string;
   title: string;
   source: ImageSourcePropType;
+  /** The full picture, when `source` is only a small local copy of it (a shared photo's
+   *  thumbnail). Sharing takes this one; the screens keep drawing `source`. */
+  full?: ImageSourcePropType;
   /** width / height — the frame keeps its own proportions everywhere it appears. */
   aspect: number;
   /** The first words of Pairo's statement, shown while the full text is elsewhere. */
@@ -28,6 +31,11 @@ export const archiveCover = require('../../../../assets/archive/cover-bg.jpg') a
 // the statement on the picture itself, so the tab does not repeat it in type.
 export const archivePortrait = require('../../../../assets/archive/pairo.jpg') as ImageSourcePropType;
 export const archivePortraitAspect = 1440 / 1305;
+
+// The archive's poster: the drawn Misfit Gang mark over the black, with the productora's
+// line and the origin of the story set into it. It opens the Info tab, above Pairo's
+// portrait, and is shown whole — it is a designed plate, not a photograph to crop.
+export const archivePoster = require('../../../../assets/archive/poster.jpg') as ImageSourcePropType;
 
 // The Product shelf: the owner's own product photographs, bundled with the app. They are
 // a different body of work from the portraits, so they live in their own category rather
@@ -131,7 +139,9 @@ export const archive = {
   author: 'Pairo',
   kind: 'Archivo fotográfico',
   statement:
-    'Pairo.– Después de perder el acceso a todos mis perfiles, no tengo energía para volver a redes sociales, pero trabajo de manera independiente, quiera o no debo hacerlo..',
+    'MisfitGang productora audiovisual de la ciudad de México, desarrollada por Pairo (fotógrafo & artista).',
+  /** Why anyone would write: set above the address in Info. */
+  contactNote: 'Para sesiones y colaboraciones',
   // The archive's public surfaces. 500px is where Pairo's work can be watched now;
   // mail is the one address he answers at, so the app opens it rather than printing it.
   socials: [

@@ -26,28 +26,22 @@ import {
   sharedPhotoIdOf,
   useShelfOf,
 } from '@/features/archive/lib/archive-frames';
-import { type DownloadState, useDownloadFrame } from '@/features/archive/hooks/use-download-frame';
 import { useRemovePhoto } from '@/features/archive/hooks/use-remove-photo';
 import { MoveSheet } from '@/features/archive/components/move-sheet';
 import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore } from '@/features/archive/store/product-store';
 import { useShareFrame } from '@/features/archive/hooks/use-share-frame';
-import { VIEWER_BOX, useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
+import { useLiftTransition } from '@/features/archive/hooks/use-lift-transition';
 import { confirmDelete } from '@/lib/confirm';
 import { imageFade, springs, timing } from '@/lib/motion';
 
 /**
  * The viewer. A photograph arrives by lifting off the sheet it was tapped on and lands
  * full size at its own proportions; swipe sideways to walk the archive, swipe down to
- * put it back. The counter, title and download control wait for the picture to settle,
+ * put it back. The counter, title and share control wait for the picture to settle,
  * so the photograph lands alone.
  */
-function downloadLabel(state: DownloadState): string {
-  if (state === 'saving') return 'Guardando…';
-  if (state === 'saved') return 'Descargada ✓';
-  return 'Descargar foto';
-}
 
 export function FrameViewer({
   frames,
@@ -66,7 +60,6 @@ export function FrameViewer({
   // A photo can be removed from under the viewer (by its own QUITAR, or by an upload
   // list change); fall back to the last frame rather than reading undefined.
   const frame = frames[index] ?? frames[frames.length - 1];
-  const { state: downloadState, download } = useDownloadFrame(frame);
   const { state: shareState, share: sharePhoto } = useShareFrame(frame);
 
   const { destination, progress, backdrop, chrome, lifted, origin } = useLiftTransition(
@@ -167,7 +160,7 @@ export function FrameViewer({
 
         <Animated.View style={photoStyle} className="absolute overflow-hidden bg-surface">
           <Image
-            source={frame.source}
+            source={frame.full ?? frame.source}
             contentFit="cover"
             transition={lifted ? imageFade : 0}
             style={{ width: '100%', height: '100%' }}
@@ -197,52 +190,43 @@ export function FrameViewer({
             </Text>
           </View>
 
-          <View
-            className="absolute inset-x-0 gap-3 px-5"
-            style={{ bottom: VIEWER_BOX.bottomInset - 118 }}
-            pointerEvents="box-none">
+          {/* A photograph can run as deep as the caption band, so the footer sits on its
+              own ink rather than trusting the picture to be dark under white type. */}
+          <LinearGradient
+            colors={['rgba(10,9,8,0)', 'rgba(10,9,8,0.92)']}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 340 }}
+            pointerEvents="none"
+          />
+
+          <View className="mt-auto gap-3 px-5 pb-safe-offset-4" pointerEvents="box-none">
+            {/* Explicit line heights: Android's display face has taller ascenders than
+                iOS's and, left to the default leading, the title and its subtitle closed
+                over each other. */}
             <View className="gap-1">
-              <Text className="font-display text-[24px] tracking-tight text-foreground">
+              <Text
+                numberOfLines={2}
+                className="font-display text-[24px] leading-8 tracking-tight text-foreground">
                 {frame.title}
               </Text>
-              <Text className="text-[12px] text-muted">Pairo · Archivo fotográfico</Text>
+              <Text className="text-[12px] leading-4 text-foreground/70">
+                Pairo · Archivo fotográfico
+              </Text>
             </View>
 
-            {/* Downloading and sharing are the archive's two real actions, and they sit
-                side by side: keep the picture, or send the picture. The glyphs are text,
-                not SF Symbols: SymbolView draws nothing on Android and the button would
-                read as a bare label. */}
-            <View className="flex-row gap-3">
-              <Pressable
-                onPress={download}
-                isDisabled={downloadState === 'saving' || downloadState === 'saved'}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  downloadState === 'saved' ? 'Fotografía descargada' : 'Descargar foto'
-                }
-                accessibilityState={{ disabled: downloadState === 'saving' || downloadState === 'saved' }}
-                className={
-                  downloadState === 'saved'
-                    ? 'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5 opacity-90'
-                    : 'flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5'
-                }>
-                <Text className="text-[15px] font-ui text-accent-foreground">
-                  {downloadLabel(downloadState)}
-                </Text>
-              </Pressable>
-
-              <Pressable
-                onPress={sharePhoto}
-                isDisabled={shareState === 'sharing'}
-                accessibilityRole="button"
-                accessibilityLabel="Compartir foto"
-                accessibilityState={{ disabled: shareState === 'sharing' }}
-                className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-border bg-surface/80 px-4 py-3.5">
-                <Text className="text-[15px] font-ui text-foreground">
-                  {shareState === 'sharing' ? 'Preparando…' : 'Compartir foto'}
-                </Text>
-              </Pressable>
-            </View>
+            {/* Sending the picture is the archive's own action: one full-width control,
+                so the label is never squeezed. A text glyph rather than an SF Symbol,
+                since SymbolView draws nothing on Android. */}
+            <Pressable
+              onPress={sharePhoto}
+              isDisabled={shareState === 'sharing'}
+              accessibilityRole="button"
+              accessibilityLabel="Compartir foto"
+              accessibilityState={{ disabled: shareState === 'sharing' }}
+              className="flex-row items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3.5">
+              <Text numberOfLines={1} className="text-[15px] font-ui leading-5 text-accent-foreground">
+                {shareState === 'sharing' ? 'Preparando…' : '↗ Compartir foto'}
+              </Text>
+            </Pressable>
 
             {shareState === 'unsupported' ? (
               <Text className="text-center text-[12px] text-muted">
@@ -252,17 +236,6 @@ export function FrameViewer({
             {shareState === 'failed' ? (
               <Text className="text-center text-[12px] text-muted">
                 No se pudo compartir. Inténtalo otra vez.
-              </Text>
-            ) : null}
-
-            {downloadState === 'denied' ? (
-              <Text className="text-center text-[12px] text-muted">
-                Da permiso para guardar en tus fotos
-              </Text>
-            ) : null}
-            {downloadState === 'failed' ? (
-              <Text className="text-center text-[12px] text-muted">
-                No se pudo guardar. Inténtalo otra vez.
               </Text>
             ) : null}
 

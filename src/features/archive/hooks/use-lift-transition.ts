@@ -13,7 +13,7 @@ import { durations, springs } from '@/lib/motion';
 
 /** The viewer's vertical rhythm: the photo box sits between the top chrome and the
  *  caption block. Exported so the lift can compute its destination before layout. */
-export const VIEWER_BOX = { top: 96, bottomInset: 210 };
+export const VIEWER_BOX = { top: 96, bottomInset: 200 };
 
 /** Contain-fit `aspect` (w/h) inside a box, centered. Returns the photo's own rect. */
 export const containFit = (

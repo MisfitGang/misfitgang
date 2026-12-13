@@ -5,6 +5,7 @@ import {
   productFrames,
   type Frame,
 } from '@/features/archive/data/frames';
+import { usePhotoThumbsStore } from '@/features/archive/store/photo-thumbs-store';
 import { usePlacementStore } from '@/features/archive/store/placement-store';
 import { usePresetsStore } from '@/features/archive/store/presets-store';
 import { useProductStore, type ProductPhoto } from '@/features/archive/store/product-store';
@@ -22,6 +23,7 @@ import type { PresetFile } from '@/features/archive/types/preset-file';
  */
 export function useArchiveFrames(): Frame[] {
   const photos = useSharedArchiveStore((s) => s.photos);
+  const thumbs = usePhotoThumbsStore((s) => s.uris);
 
   return useMemo(
     () => [
@@ -32,7 +34,10 @@ export function useArchiveFrames(): Frame[] {
           id: `upload-${photo.id}`,
           number: String(photo.number).padStart(2, '0'),
           title: photo.title,
-          source: { uri: photo.url },
+          // The small local copy once it exists, otherwise the server's own picture —
+          // which is also where sharing starts from, so the full frame is kept in `full`.
+          source: { uri: thumbs[photo.id] ?? photo.url },
+          full: { uri: photo.url },
           aspect: photo.height > 0 ? photo.width / photo.height : 1,
           caption: `Añadida el ${new Date(photo.createdAt).toLocaleDateString('es-ES', {
             day: 'numeric',
@@ -41,7 +46,7 @@ export function useArchiveFrames(): Frame[] {
         })
       ),
     ],
-    [photos]
+    [photos, thumbs]
   );
 }
 

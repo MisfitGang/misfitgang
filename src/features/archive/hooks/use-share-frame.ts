@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { Presets } from 'react-native-pulsar';
 
 import { archive, type Frame } from '@/features/archive/data/frames';
-import { copyFrameToCache } from '@/features/archive/lib/frame-file';
+import { prepareFrameFile, mimeOfFile } from '@/features/archive/lib/frame-file';
 
 export type ShareState = 'idle' | 'sharing' | 'unsupported' | 'failed';
 
@@ -26,11 +26,12 @@ export function useShareFrame(frame: Frame) {
         setState('unsupported');
         return;
       }
-      const file = await copyFrameToCache(frame);
+      const file = await prepareFrameFile(frame);
+      const type = mimeOfFile(file.name);
       await Sharing.shareAsync(file.uri, {
-        mimeType: 'image/jpeg',
+        mimeType: type,
         dialogTitle: `${frame.title} · ${archive.name}`,
-        UTI: 'public.jpeg',
+        UTI: type === 'image/png' ? 'public.png' : 'public.jpeg',
       });
       setState('idle');
     } catch {

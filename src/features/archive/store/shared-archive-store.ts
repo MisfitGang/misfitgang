@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { checkArchiveKey, listSharedPhotos } from '@/features/archive/lib/archive-api';
+import { usePhotoThumbsStore } from '@/features/archive/store/photo-thumbs-store';
 import type { SharedPhoto } from '@/features/archive/types/shared-photo';
 import { zustandStorage } from '@/lib/storage';
 
@@ -67,6 +68,9 @@ export const useSharedArchiveStore = create<SharedArchiveState>()(
         try {
           const photos = await listSharedPhotos();
           set({ photos, loading: false, offline: false });
+          // Behind the list that is already on screen, the small local copies get made and
+          // saved; nothing waits on them.
+          void usePhotoThumbsStore.getState().ensure(photos);
         } catch {
           set({ loading: false, offline: true });
         }
@@ -87,6 +91,13 @@ export const useSharedArchiveStore = create<SharedArchiveState>()(
       storage: createJSONStorage(() => zustandStorage),
       // `loading` is per-session, not something to restore from the last run.
       partialize: (state) => ({ photos: state.photos, key: state.key }),
+      // The shelf restored from the last run opens with pictures on screen; their small
+      // local copies are written right away rather than waiting for a trip to Galería.
+      onRehydrateStorage: () => (state) => {
+        if (state && state.photos.length > 0) {
+          void usePhotoThumbsStore.getState().ensure(state.photos);
+        }
+      },
     }
   )
 );

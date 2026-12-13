@@ -18,7 +18,7 @@ export function ContactStrip() {
   return (
     <View className="gap-3">
       <View className="flex-row items-baseline justify-between">
-        <Text className="font-mono text-[11px] tracking-[0.18em] text-muted">NUEVAS SUBIDAS</Text>
+        <Text className="font-mono text-[11px] tracking-[0.18em] text-muted">PUBLICACIONES</Text>
         <Text className="font-mono text-[11px] text-muted">{total} FOTOS</Text>
       </View>
 
