@@ -36,11 +36,10 @@ No escribas ninguna llave en este repositorio ni en el chat.
 ## Paso 1 · La base de datos en Neon
 
 1. En Neon, crea un proyecto (por ejemplo `misfitgang`).
-2. Abre el **SQL Editor** y ejecuta, en este orden, el contenido de:
-   - `sql/api.sql`
-   - `sql/auth.sql`
-
-   Ambos crean su propio esquema (`api` y `auth`) en la misma base, así que no se pisan.
+2. Abre el **SQL Editor** y ejecuta **un solo archivo**: `sql/todo-en-neon.sql`. Ya
+   trae todo, en el orden correcto, y se puede correr dos veces sin romper nada.
+   (`sql/api.sql` y `sql/auth.sql` siguen ahí por separado, pero ya no hacen falta:
+   los dos juntos son lo mismo que este.)
 3. Copia la **connection string** del panel de Neon, la que lleva `-pooler` en el
    host. Es la que va en `DATABASE_URL` y debe terminar en `?sslmode=require`.
 
