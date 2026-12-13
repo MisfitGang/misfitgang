@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Image } from '@/components/image';
@@ -11,6 +12,7 @@ import { Grain } from '@/features/archive/components/grain';
 import { Mark } from '@/features/archive/components/mark';
 import { PrimaryButton } from '@/features/archive/components/primary-button';
 import { useArchiveStore } from '@/features/archive/store/archive-store';
+import { useSharedArchiveStore } from '@/features/archive/store/shared-archive-store';
 import { imageFade } from '@/lib/motion';
 
 /**
@@ -25,6 +27,14 @@ export default function ArchiveScreen() {
   const name = useArchiveStore((s) => s.name);
   const label = useArchiveStore((s) => s.label);
   const frames = useArchiveFrames();
+  const refresh = useSharedArchiveStore((s) => s.refresh);
+
+  // The contact sheet and its tally cover the whole archive, so this screen pulls the
+  // shared shelf too: a photograph added from another phone (or from the web) is counted
+  // the first time the archive is opened, not only after a visit to the gallery.
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   return (
     <View className="flex-1 bg-background">

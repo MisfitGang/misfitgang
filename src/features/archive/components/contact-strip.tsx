@@ -30,7 +30,13 @@ export function ContactStrip() {
           <Animated.View key={frame.id} entering={enterStaggered(index)} layout={reflow}>
             <View className="items-center gap-2">
               <FrameThumb frame={frame} index={index} width={36} height={52} category="portrait" />
-              <Text className="font-mono text-[10px] text-muted">{frame.number}</Text>
+              {/* Numbered by position, not by the number the server gave: a fresh archive
+                  starts counting at 1 again, so the server's numbers would repeat the
+                  published frames'. The sheet is read left to right, so its own count is
+                  the one that runs 01, 02, 03… with no repeats. */}
+              <Text className="font-mono text-[10px] text-muted">
+                {String(index + 1).padStart(2, '0')}
+              </Text>
             </View>
           </Animated.View>
         ))}
