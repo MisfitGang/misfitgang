@@ -70,6 +70,12 @@ cd ../auth-service  && npx wrangler deploy -c wrangler.cloudflare.toml
 La primera vez tarda un momento; al final imprime la dirección de cada uno. Se publican
 en tus dos nombres dentro del subdominio: `misfitgang-api` y `misfitgang-auth`.
 
+> Si una dirección responde `error code: 1042`, ese Worker todavía no está publicado con
+> ese nombre: vuelve a este paso, revisa que el comando se ejecutó desde la carpeta
+> correcta (`backend/api-service` y `backend/auth-service`) y que Wrangler estaba en la
+> cuenta de `misfitgangrs`. El nombre sale de `name` en cada `wrangler.cloudflare.toml`;
+> si lo cambias, los valores de `JWT_ISSUER` y `JWKS_URL` del paso 4 cambian igual.
+
 ## Paso 4 · Las llaves de cada Worker
 
 Son secretos: se guardan en Cloudflare y nunca se leen desde aquí ni desde la app.
