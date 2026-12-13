@@ -46,17 +46,33 @@ Deben quedar los tres en la lista.
 1. Vuelve a **Workers y Pages** (la pantalla de tu captura).
 2. **Crear aplicación** → **Workers** → pestaña **Importar desde Git** / *Connect to Git*.
 3. Elige el repositorio **MisfitGang/misfitgang**.
+El panel de Cloudflare **no tiene campo de directorio raíz** en esta pantalla, así que la
+carpeta va dentro de los propios comandos: los dos empiezan entrando a
+`backend/api-service`. Así funcionan tanto si Cloudflare ejecuta desde la raíz del
+repositorio como desde la carpeta.
+
 4. En **Rama** elige **`dev`** (no `main`: los archivos todavía no están en `main`).
-5. **Directorio raíz** (Root directory): escribe `backend/api-service`.
-6. **Comando de compilación**: déjalo vacío.
-7. **Comando de despliegue** (deploy command): escribe exactamente
+5. **compilation command**: bórralo y déjalo **vacío**.
+6. **Implement command**: bórralo y escribe exactamente, en una sola línea:
 
    ```
-   npx wrangler deploy -c wrangler.cloudflare.toml
+   cd backend/api-service 2>/dev/null; bun install; npx wrangler deploy -c wrangler.cloudflare.toml
    ```
 
-8. Guarda y espera. Cuando termine, en **Workers y Pages** debe aparecer un programa
-   llamado `misfitgang-api` con su dirección `misfitgang-api.misfitgangrs.workers.dev`.
+   (El `2>/dev/null` es para que no importe si Cloudflare ejecuta desde la raíz del
+   repositorio o desde la carpeta; `bun install` instala las piezas del servicio, y
+   `npx wrangler deploy` lo publica.)
+
+7. **Preview command**: da igual lo que diga; apaga el interruptor **Enable preview
+   builds**.
+8. En **Advanced settings**, borra la **Route** (si tiene `/`, queda vacía).
+9. Deja **Protege con Cloudflare Access** apagado, y **Variable name** / **Valor
+   variable** vacíos.
+10. Guarda y espera. Cuando termine, en **Workers y Pages** debe aparecer un programa
+    llamado `misfitgang-api` con su dirección `misfitgang-api.misfitgangrs.workers.dev`.
+
+Ambos comandos se probaron desde un clon limpio de la rama `dev`, y producen el paquete
+del Worker con sus tres almacenes R2.
 
 ---
 
@@ -82,9 +98,16 @@ paso E y en cuanto exista empiezan a funcionar.
 
 ## E · El segundo programa: las cuentas
 
-Repite el paso C completo, cambiando **sólo** el **directorio raíz** a
-`backend/auth-service`. Debe quedar un programa llamado `misfitgang-auth`, con dirección
-`misfitgang-auth.misfitgangrs.workers.dev`.
+Repite el paso C completo, cambiando **sólo** la carpeta dentro del Implement command:
+donde dice `backend/api-service` va `backend/auth-service`. Debe quedar un programa
+llamado `misfitgang-auth`, con dirección
+`misfitgang-auth.misfitgangrs.workers.dev`. El comando queda así:
+
+```
+cd backend/auth-service 2>/dev/null; bun install; npx wrangler deploy -c wrangler.cloudflare.toml
+```
+
+Y en **Project Name**, `misfitgang-auth`.
 
 Después carga sus llaves igual que en el paso D:
 
